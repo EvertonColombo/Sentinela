@@ -27,7 +27,7 @@ O nível do topo da faixa é o **aviso oficial do INMET**. Abaixo dele, o painel
 
 - **Riscos** (vento, chuva, tempestade, queda de pressão): o valor é o maior que **pelo menos 2 modelos** atingem **na mesma hora** (chuva acumulada, raios e tempestade severa têm regra própria, descrita abaixo). Um modelo sozinho, exagerando para cima ou para baixo, não muda o número nem o nível.
 - **Condições gerais** (temperatura, pressão, Comparar dias): o valor é a **mediana** dos modelos, tirando o modelo que destoar muito dos outros.
-- **Tempestade severa:** usa um índice, a raiz de (2 × instabilidade CAPE) multiplicada pelo vento em altura, e só conta quando o modelo também forma pancada (chuva convectiva) ou trovoada perto daquela hora. Vale quando pelo menos 2 modelos concordam com até 3 horas de diferença. Quando o ambiente é favorável mas os modelos não formam pancadas, aparece só uma nota no dia, sem nível de risco. Os limites (700, 1.000 e 1.500) foram escolhidos em dezembro de 2026 comparando as previsões arquivadas de 7 temporais na Serra Gaúcha e de um ano em Caxias do Sul: a regra antiga (instabilidade de 1.000 J/kg e vento em altura de 15 m/s juntos) deixava passar os temporais com pouca instabilidade e muito vento em altura, comuns no Sul. São só 7 casos: é um ajuste inicial, não uma validação.
+- **Tempestade severa:** usa um índice, a raiz de (2 × instabilidade CAPE) multiplicada pelo vento em altura, e só conta quando o modelo também forma pancada (chuva convectiva) ou trovoada perto daquela hora. Vale quando pelo menos 2 modelos concordam com até 3 horas de diferença. Quando o ambiente é favorável mas os modelos não formam pancadas, aparece só uma nota no dia, sem nível de risco. Os limites (700, 1.000 e 1.500) foram escolhidos em dezembro de 2026 comparando as previsões arquivadas de 7 temporais na Serra Gaúcha e de um ano em Caxias do Sul: a regra antiga (instabilidade de 1.000 J/kg e vento em altura de 15 m/s juntos) deixava passar os temporais com pouca instabilidade e muito vento em altura, comuns no Sul. Depois os mesmos limites foram conferidos com 5 temporais e um ano em Porto Alegre, e serviram sem ajuste (veja "Como as regras foram testadas"). São só 12 casos: é um ajuste inicial, não uma validação.
 - **Raios e trovoada:** o Open-Meteo não traz previsão de raios para o Brasil; o que existe é um código de "trovoada" que ele calcula a partir de chuva, nuvens e instabilidade, com receita diferente em cada modelo. Por isso conta quando 2 modelos indicam trovoada com até 3 horas de diferença, e o ícone do dia segue a mesma regra.
 - **Chuva acumulada:** o acordo é sobre a quantidade (2 modelos com o mesmo acumulado em 24 horas seguidas, em períodos que se cruzam), e o risco cobre as horas em que algum desses modelos tem chuva, do começo ao fim do episódio. Antes, o risco usava a soma das 24 horas anteriores e continuava aparecendo depois de a chuva parar.
 - **Chance de chuva** (o número azul embaixo do ícone de cada dia): vem dos **cenários**, versões da mesma previsão rodadas com pequenas diferenças no ponto de partida. São 31 do GFS (NOAA) e 64 do **WeatherNext 2**, o modelo de inteligência artificial do Google DeepMind. Para cada um, conta-se a fração de cenários com pelo menos 1 mm no dia; a chance é a média dos dois, **com o mesmo peso** (o Google tem mais cenários, mas isso não o torna mais certo). Ao abrir um dia, as abas Temperatura e Chuva mostram cada fonte, por exemplo "60% de chance de chuva (1 mm ou mais no dia) · GFS 50% (chuva em 15 de 31 cenários) · Google 60% (chuva em 37 de 64 cenários)". Tudo é arredondado de 10 em 10, para a média conferir de cabeça e para não sugerir uma precisão que o dado não tem. **A chance mede a confiança; quando e quanto chove fica no hora a hora dos 5 modelos.** Os dois podem parecer discordar (por exemplo, 3 modelos com chuva à tarde e chance de 30%): os modelos mostram como seria a chuva, os cenários dizem que ela talvez nem venha. Os 5 modelos continuam hora a hora no dia aberto; só entram na chance se os cenários não vierem. Os cenários do Google carregam depois do resto da página e têm dados de 6 em 6 horas; eles entram só na chance, não nos níveis de risco. As porcentagens são um indicador, não uma probabilidade exata: os cenários costumam ficar parecidos entre si mais do que deveriam.
@@ -128,6 +128,23 @@ Ao abrir a página, já vem aberto o dia do risco mais grave das próximas 72 ho
 
 Bibliotecas carregadas de CDN: [three.js](https://threejs.org) (cenas 3D), [Chart.js](https://www.chartjs.org) (gráficos) e o [model-viewer](https://modelviewer.dev) (realidade aumentada), baixado depois do resto da página. Sem internet para elas, o painel funciona sem essas partes.
 
+## Como as regras foram testadas
+
+Em dezembro de 2026, as regras de tempestade severa, vento e chuva foram aplicadas às previsões arquivadas pelo Open-Meteo (Historical Forecast API) em 12 dias de temporal noticiados e em um ano inteiro (1º de dezembro de 2025 a 28 de novembro de 2026) em duas cidades.
+
+| | Serra Gaúcha | Porto Alegre |
+|---|---|---|
+| Temporais testados | 7 (Vale Real, Flores da Cunha, Caxias do Sul, Canela, Nova Prata, Garibaldi) | 5 (Porto Alegre e Eldorado do Sul) |
+| Em alerta ou severo por alguma regra | 7 de 7 | 4 de 5 |
+| Em alerta ou severo só pela regra de tempestade severa | 6 de 7 | 3 de 5 |
+| Dias do ano em alerta ou severo (cidade de referência) | 55 em Caxias do Sul | 37 em Porto Alegre |
+| Dias do ano em severo | 5 | 5 |
+
+- **Porto Alegre:** os três temporais que a regra de tempestade pegou ficaram na mesma faixa do índice que os da Serra (1.111 a 1.838, contra 1.049 a 1.580), e o limite de alerta marcou quase a mesma quantidade de dias no ano (22, contra 27). Por isso os limites são os mesmos nas duas regiões. O vendaval de 8 de maio de 2026 não foi visto pela regra de tempestade, mas foi pego pelo risco de vento (68 km/h). O temporal de 21 de setembro de 2026, com rajada medida de 106 km/h, deu o maior índice de todos os testes e saiu como severo.
+- **O que passou sem aviso:** o granizo de Eldorado do Sul na madrugada de 11 de julho de 2026, muito localizado. Nenhuma das três regras marcou.
+- **Os dias em alerta vêm em blocos:** agrupando os dias seguidos, são cerca de 25 episódios por ano em cada cidade, perto de 2 por mês, num ano de El Niño forte. Vários coincidem com temporais noticiados; não há um registro completo para contar os alarmes falsos.
+- **Ressalvas:** o arquivo guarda a previsão mais recente de cada momento, então o teste é otimista quanto à antecedência; os limites foram escolhidos olhando para parte desses mesmos casos; queda de pressão e nevoeiro não foram testados.
+
 ## Limites honestos
 
 - Os modelos globais têm resolução de 9 a 25 km. Eles não "veem" uma célula de tempestade isolada nem o efeito exato do relevo. Para o que está acontecendo **agora**, use radar (RainViewer, Windy).
@@ -135,7 +152,8 @@ Bibliotecas carregadas de CDN: [three.js](https://threejs.org) (cenas 3D), [Char
 - Dias passados mostram o que os modelos simularam, não o que foi medido.
 - **Não substitui a Defesa Civil nem o INMET.**
 - **Raios:** não há previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código calculado pelo Open-Meteo, diferente em cada modelo; a hora exata erra com frequência.
-- **Tempestade severa:** limites ajustados com apenas 7 temporais da Serra Gaúcha. Indica dias favoráveis, não onde nem quando a tempestade passa.
+- **Tempestade severa:** limites ajustados com apenas 12 temporais, da Serra Gaúcha e de Porto Alegre. Indica dias favoráveis, não onde nem quando a tempestade passa.
+- **Vento em tempestades:** os modelos não enxergam a rajada que desce de uma tempestade. Nos testes, previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h, e em um ano inteiro o vento nunca chegou ao nível severo (100 km/h), embora rajadas assim tenham ocorrido. Quando há risco de tempestade severa, o painel avisa que as rajadas podem passar bastante do previsto.
 - **Inteligência artificial (AIGFS e WeatherNext 2):** dados de 6 em 6 horas. A chuva do AIGFS é desenhada em blocos de 6 horas, porque só o total do período é conhecido; a temperatura mínima da linha IA aparece com "≈", porque não há amostra na hora mais fria. Nenhum dos dois entra nos níveis de risco.
 - **Antecedência:** do quarto dia em diante, a previsão é tendência.
 

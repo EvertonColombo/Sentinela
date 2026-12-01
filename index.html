@@ -1038,7 +1038,8 @@ footer .limits{max-width:80ch}footer .limits summary{cursor:pointer;color:var(--
     <ul>
       <li><b>Pancadas isoladas e relevo.</b> Cada modelo enxerga o mundo em quadrados de 9 a 25 km. Uma pancada de verão que cai num bairro e poupa o vizinho, ou o efeito de um vale ou de uma encosta, ficam abaixo disso. Por isso a chuva aparece também como chance: use o radar e o satélite dos atalhos para ver o que está acontecendo agora.</li>
       <li><b>Raios.</b> Não existe previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código que o Open-Meteo calcula a partir de chuva, nuvens e instabilidade, diferente em cada modelo. Serve para saber se o dia tem cara de trovoada; a hora exata erra com frequência.</li>
-      <li><b>Tempestade severa.</b> Os limites foram ajustados com apenas 7 temporais da Serra Gaúcha. O painel indica dias favoráveis a granizo e vendaval, não onde nem quando a tempestade vai passar.</li>
+      <li><b>Tempestade severa.</b> Os limites foram ajustados com apenas 12 temporais, da Serra Gaúcha e de Porto Alegre. O painel indica dias favoráveis a granizo e vendaval, não onde nem quando a tempestade vai passar. Um granizo de madrugada, muito localizado, passou sem nenhum aviso nos testes.</li>
+      <li><b>Vento em tempestades.</b> Os modelos não enxergam a rajada que desce de uma tempestade. Nos testes, previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h. Em dia de tempestade severa, conte com vento bem mais forte que o número mostrado.</li>
       <li><b>Inteligência artificial.</b> O AIGFS e o WeatherNext 2 informam o tempo de 6 em 6 horas. A chuva vem como total de cada período (sem a hora exata) e a temperatura mínima é aproximada. Eles não entram nos níveis de risco.</li>
       <li><b>Antecedência.</b> Do quarto dia em diante a previsão é tendência: os horários e as quantidades mudam de uma rodada para outra.</li>
     </ul></details>
@@ -1106,6 +1107,7 @@ const CFG = {
          // TEMPESTADE SEVERA: índice = raiz de (2 × instabilidade) × vento em altura (m²/s²), contado só quando o modelo forma pancada ou
          // trovoada perto da hora. Limites escolhidos em dezembro de 2026 com as previsões arquivadas de 7 temporais na Serra Gaúcha e de
          // um ano em Caxias do Sul: 700 pegou os 7 (cerca de 54 dias por ano), 1.000 pegou 6 (27 dias), 1.500 marcou 3 dias no ano.
+         // Conferido depois com 5 temporais e um ano em Porto Alegre: 1.000 pegou 3 de 5, com 22 dias no ano; os mesmos limites servem.
          storm:[700,1000,1500] },
   trig: { showers:0.5, rain:1, cape:200 },   // gatilho: pancada (chuva convectiva) de 0,5 mm; sem esse dado, 1 mm de chuva com instabilidade de 200 J/kg
   jet: 43,      // jato de baixos níveis: 43 km/h (12 m/s) ou mais a 1,5 km de altura, vindo do quadrante norte
@@ -2211,7 +2213,8 @@ function renderBand(A, place){
   const at = t => t ? `, ${dWord(t)} às ${hourOf(t)}` : "";
   if (L.gust) parts.push(`rajadas de até ${nf(A.peak.gust.v)} km/h${at(A.peak.gust.t)}`);
   if (L.rain) parts.push(`até ${nf(A.peak.rain24.v)} mm de chuva em 24 horas${A.peak.rain24.t ? `, ${spanTxt(keyOfMs(tDate(A.peak.rain24.t).getTime() - 864e5), A.peak.rain24.t)}` : ""}`);
-  if (L.storm) parts.push(L.storm >= 2 ? "condições para tempestades fortes, com granizo e vendaval" : "tempestades possíveis, com rajadas e granizo isolados");
+  // os modelos não enxergam a rajada que desce de uma tempestade: nos testes, previam de 46 a 64 km/h onde foram medidos de 85 a 106 km/h
+  if (L.storm) parts.push((L.storm >= 2 ? "condições para tempestades fortes, com granizo e vendaval" : "tempestades possíveis, com rajadas e granizo isolados") + " (em tempestades, as rajadas podem passar bastante do previsto)");
   if (L.cyclone) parts.push("pressão caindo rápido");
   if (L.thunder && !L.storm) parts.push("trovoadas previstas");
   const elev = median(ok.map(m => m.grid?.elev));
@@ -2357,6 +2360,7 @@ function renderDay(A){
     facts = fact(`quando${more > 0 ? " · primeiro período" : ""}`, `${when}${more > 0 ? ` <i style="--c:#8ea4b6">+ ${more}</i>` : ""}`) + fact(`duração${more > 0 ? " · total" : ""}`, M.a >= 0 ? `${more > 0 ? tot : M.b - M.a + 1} h` : "—")
       + fact("modelos", `<i style="--c:${flagCol(key, Math.max(1, DL[key] || 0))}">${M.agreeN}</i>/${ok.length} ${termBtn("consenso")}`) + fact(extra[0], extra[1]);
   }
+  if (key === "gust" && tl.some(h => h.lv.storm)) facts += `<p class="b-why"><i style="--c:var(--lv2)">Há risco de tempestade severa neste dia.</i> As rajadas que descem de uma tempestade costumam passar bastante do que os modelos preveem: nos testes, eles previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h.</p>`;
   // a conta da chance de chuva, em uma linha (abas Temperatura e Chuva)
   if ((key === "temp" || key === "rain") && rainChance(A, d) != null && rainWhy(A, d)) facts += `<p class="b-why"><i style="--c:#4fa8ff">${pct(rainChance(A, d))} de chance de chuva</i> (1 mm ou mais no dia) · ${rainWhy(A, d)}</p>`;
   $("#band-facts").innerHTML = facts;
