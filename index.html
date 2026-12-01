@@ -605,6 +605,9 @@ header{display:grid;gap:12px}
 .mx-row.air{height:16px;margin-top:8px;background:transparent;outline:1px dashed rgb(54 214 195 / .55);outline-offset:2px}
 .tm-row.ai{padding-top:6px;border-top:1px dashed rgb(54 214 195 / .5)} .tm-row.ai .tm-n{color:#36d6c3;font-weight:700} .tm-row.ai .tmb{outline:1.5px dashed #36d6c3;outline-offset:1px;opacity:.85}
 .ai-tagl{color:#36d6c3;font-family:var(--f-mono)}
+/* chuva da IA: um bloco por período de 6 horas (a IA não diz em que hora do período chove) */
+.mx-row.air i[data-b]{border-radius:0;margin-right:-1px}.mx-row.air i[data-b="s"],.mx-row.air i[data-b="o"]{border-radius:3px 0 0 3px}.mx-row.air i[data-b="e"],.mx-row.air i[data-b="o"]{border-radius:0 3px 3px 0;margin-right:1px}.mx-row.air i[data-b="o"]{border-radius:3px}
+.mx-row.air i[data-w]{background:rgb(54 214 195 / .5) !important}.mx-row.air i[data-w][data-lv="1"]{background:var(--lv1) !important}.mx-row.air i[data-w][data-lv="2"]{background:var(--lv2) !important}.mx-row.air i[data-w][data-lv="3"]{background:var(--lv3) !important}
 /* riscos: resumo no alto e etiquetas dentro de cada dia */
 .rnext{--c:var(--lv1);display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--panel));transition:transform .15s,box-shadow .15s}
 .rnext:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgb(0 0 0 / .12)}
@@ -842,6 +845,7 @@ table.models{border-collapse:collapse;width:100%;font-size:.9rem}
 .err{color:var(--lv3)}
 footer{font-size:.82rem;color:var(--muted);display:grid;gap:6px}
 footer p{margin:0;max-width:80ch}
+footer .limits{max-width:80ch}footer .limits summary{cursor:pointer;color:var(--ink,#e8eef4);font-weight:600}footer .limits ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 .loading .card{opacity:.6}
 </style>
 </head>
@@ -940,7 +944,7 @@ footer p{margin:0;max-width:80ch}
       </div>
     </div>
     <div class="rk-storm" data-only="storm"><div class="card-head"><h2>Ingredientes de tempestade <button class="term" data-term="cape" aria-label="O que é CAPE?">?</button></h2><span class="label">instabilidade (CAPE) e vento em altura</span></div>
-      <div class="combo-legend"><span><i style="background:var(--lv3)"></i>os dois juntos: tempestade severa possível</span><span><i style="background:var(--cold)"></i>só vento em altura: ar pouco instável</span><span><i style="background:var(--lv1)"></i>só instabilidade: pancadas curtas</span><span><i class="none"></i>nenhum</span></div>
+      <div class="combo-legend"><span><i style="background:var(--lv3)"></i>tempestade severa possível (índice e pancadas)</span><span><i style="background:var(--cold)"></i>vento em altura forte</span><span><i style="background:var(--lv1)"></i>ar instável</span><span><i class="none"></i>nenhum</span></div>
       <div class="chart-box"><canvas id="c-storm"></canvas></div><p class="story" id="storm-story"></p><p class="src" data-src></p></div>
   </div>
 </section>
@@ -1030,6 +1034,14 @@ footer p{margin:0;max-width:80ch}
 <footer>
   <p><strong>Isto não substitui a Defesa Civil.</strong> Para receber alertas oficiais por SMS, envie seu CEP para <span class="mono">40199</span>. Em emergência ligue <span class="mono">199</span> (Defesa Civil) ou <span class="mono">193</span> (Bombeiros).</p>
   <p>Como os dados chegam: o navegador consulta direto a API pública do <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (código aberto, dados CC BY 4.0), uma vez para cada modelo. Os modelos rodam a cada 6 ou 12 horas; entre uma rodada e outra a previsão não muda. Os valores de “agora” e de dias passados são simulações dos modelos, não medições de estação.</p>
+  <details class="limits"><summary>Limites deste painel: onde ele costuma errar</summary>
+    <ul>
+      <li><b>Pancadas isoladas e relevo.</b> Cada modelo enxerga o mundo em quadrados de 9 a 25 km. Uma pancada de verão que cai num bairro e poupa o vizinho, ou o efeito de um vale ou de uma encosta, ficam abaixo disso. Por isso a chuva aparece também como chance: use o radar e o satélite dos atalhos para ver o que está acontecendo agora.</li>
+      <li><b>Raios.</b> Não existe previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código que o Open-Meteo calcula a partir de chuva, nuvens e instabilidade, diferente em cada modelo. Serve para saber se o dia tem cara de trovoada; a hora exata erra com frequência.</li>
+      <li><b>Tempestade severa.</b> Os limites foram ajustados com apenas 7 temporais da Serra Gaúcha. O painel indica dias favoráveis a granizo e vendaval, não onde nem quando a tempestade vai passar.</li>
+      <li><b>Inteligência artificial.</b> O AIGFS e o WeatherNext 2 informam o tempo de 6 em 6 horas. A chuva vem como total de cada período (sem a hora exata) e a temperatura mínima é aproximada. Eles não entram nos níveis de risco.</li>
+      <li><b>Antecedência.</b> Do quarto dia em diante a previsão é tendência: os horários e as quantidades mudam de uma rodada para outra.</li>
+    </ul></details>
   <p class="status" id="updated"></p>
 </footer>
 </div>
@@ -1090,7 +1102,12 @@ const CFG = {
   horizon: 72, refreshMin: 30,
   // limites [atenção, alerta, severo]
   thr: { gust:[40,60,100], rain1:[20,30,60], rain24:[30,50,100],   // vento e chuva: os mesmos degraus dos avisos do INMET (amarelo, laranja, vermelho)
-         pfall:[8,12,18], cape:[1000,1500,2500], shear:[15,20,25] },
+         pfall:[8,12,18], cape:[1000,1500,2500], shear:[15,20,25],   // instabilidade e vento em altura: só referência de leitura nos gráficos
+         // TEMPESTADE SEVERA: índice = raiz de (2 × instabilidade) × vento em altura (m²/s²), contado só quando o modelo forma pancada ou
+         // trovoada perto da hora. Limites escolhidos em dezembro de 2026 com as previsões arquivadas de 7 temporais na Serra Gaúcha e de
+         // um ano em Caxias do Sul: 700 pegou os 7 (cerca de 54 dias por ano), 1.000 pegou 6 (27 dias), 1.500 marcou 3 dias no ano.
+         storm:[700,1000,1500] },
+  trig: { showers:0.5, rain:1, cape:200 },   // gatilho: pancada (chuva convectiva) de 0,5 mm; sem esse dado, 1 mm de chuva com instabilidade de 200 J/kg
   jet: 43,      // jato de baixos níveis: 43 km/h (12 m/s) ou mais a 1,5 km de altura, vindo do quadrante norte
   cap: 100,     // inibição forte: 100 J/kg ou mais segura a tempestade, mesmo com o ar instável
   pceil: 1012,   // queda de pressão só vira risco se a pressão, naquela hora, estiver em 1012 hPa ou menos (abaixo do normal, perto de 1013)
@@ -1134,7 +1151,7 @@ const LEVEL_NAMES = ["Sem risco","Atenção","Alerta","Severo"];
 const TZ = "America/Sao_Paulo";
 // direção média (média de vetores, para 350° e 10° darem 0° e não 180°)
 function meanDir(a){ let x = 0, y = 0, n = 0; a.forEach(d => { if (d != null){ x += Math.sin(d * Math.PI / 180); y += Math.cos(d * Math.PI / 180); n++; } }); return n ? (Math.atan2(x, y) * 180 / Math.PI + 360) % 360 : null; }
-const HOURLY = ["apparent_temperature","uv_index","sunshine_duration","vapour_pressure_deficit","dew_point_2m","precipitation","wind_speed_10m","wind_direction_10m","wind_gusts_10m","pressure_msl",
+const HOURLY = ["showers","apparent_temperature","uv_index","sunshine_duration","vapour_pressure_deficit","dew_point_2m","precipitation","wind_speed_10m","wind_direction_10m","wind_gusts_10m","pressure_msl",
   "cape","convective_inhibition","wind_speed_850hPa","wind_direction_850hPa","wind_speed_500hPa","wind_direction_500hPa","temperature_2m","weather_code","cloud_cover","is_day","relative_humidity_2m","visibility"];
 const THUNDER = [95, 96, 99];
 // nevoeiro ou cerração: código de nevoeiro (45, 48), visibilidade abaixo de 1 km, ou ar saturado (umidade 97% ou mais) com vento fraco
@@ -1204,7 +1221,6 @@ function score(v, t){ if (v == null || !isFinite(v)) return 0;
   if (v < t[2]) return 2 + (v-t[1])/(t[2]-t[1]); return 3 + (v-t[2])/(t[2]-t[1]); }
 const lvOfScore = s => Math.max(0, Math.min(3, Math.floor(s)));
 const lvOf = (v, t) => lvOfScore(score(v, t));
-const stormScore = (cape, shear) => cape == null || shear == null ? 0 : Math.min(score(cape, CFG.thr.cape), score(shear, CFG.thr.shear));
 const joinPt = a => a.length <= 1 ? (a[0] || "") : a.slice(0,-1).join(", ") + " e " + a[a.length-1];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -1216,6 +1232,16 @@ const dayLong = t => tDate(t).toLocaleDateString("pt-BR",{timeZone:TZ, weekday:"
 const hourOf = t => t.slice(11,16);
 function rel(t){ const today = dayKey(new Date()), y = dayKey(new Date(Date.now()-864e5)), tom = dayKey(new Date(Date.now()+864e5)), d = t.slice(0,10);
   return d === today ? "hoje" : d === tom ? "amanhã" : d === y ? "ontem" : null; }
+// períodos escritos como se fala: "hoje, das 14:00 às 21:00", "de ontem às 21:00 até hoje às 21:00",
+// "até a meia-noite de hoje", "amanhã, o dia todo". O dia é "hoje", "amanhã", "ontem" ou o dia da semana por extenso.
+const keyOfMs = ms => new Date(ms).toLocaleString("sv-SE", { timeZone:TZ }).slice(0, 16).replace(" ", "T");
+const dWord = t => rel(t) || weekday(t);
+// fim às 00:00 (ou 23:59) = fim do dia anterior (ou do mesmo dia): vira "meia-noite"
+const endKey = t => hourOf(t) === "00:00" ? keyOfMs(tDate(t).getTime() - 6e4) : t, isMid = t => /^23:5\d$/.test(hourOf(t));
+function untilTxt(b){ b = endKey(b); return isMid(b) ? `até a meia-noite ${rel(b) === "hoje" ? "de hoje" : `de ${dWord(b)}`}` : `até ${dWord(b)} às ${hourOf(b)}`; }
+function spanTxt(a, b){ b = endKey(b); const A0 = hourOf(a) === "00:00", B0 = isMid(b), same = a.slice(0, 10) === b.slice(0, 10);
+  if (same) return A0 && B0 ? `${dWord(a)}, o dia todo` : A0 ? `${dWord(a)}, até as ${hourOf(b)}` : B0 ? `${dWord(a)}, das ${hourOf(a)} até a meia-noite` : `${dWord(a)}, das ${hourOf(a)} às ${hourOf(b)}`;
+  return `${A0 ? `da meia-noite de ${dWord(a)}` : `de ${dWord(a)} às ${hourOf(a)}`} ${untilTxt(b)}`; }
 function whenLong(t){ if (!t) return "—"; const r = rel(t); return r ? `${r} (${weekday(t)}) às ${hourOf(t)}` : `${dayLong(t)}, às ${hourOf(t)}`; }
 const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 function whenTitle(t){ const r = rel(t); return cap1(r ? `${r}, ${dayLong(t)}` : dayLong(t)) + `, às ${hourOf(t)}`; }
@@ -1308,12 +1334,13 @@ function aiSeries(){
   if (AI.ser) return AI.ser;
   const h = AI.data.hourly, n = h.time.length;
   const lerp = arr => { const out = new Array(n).fill(null); let p = -1; for (let i = 0; i < n; i++){ if (arr?.[i] == null) continue; out[i] = arr[i]; if (p >= 0 && i - p > 1 && i - p <= 12) for (let k = p + 1; k < i; k++) out[k] = arr[p] + (arr[i] - arr[p]) * (k - p) / (i - p); p = i; } return out; };
-  const temp = lerp(h.temperature_2m), pres = lerp(h.pressure_msl), prec = new Array(n).fill(null); let p = -1;
-  for (let i = 0; i < n; i++){ const v = h.precipitation?.[i]; if (v == null) continue; const from = p < 0 || i - p > 12 ? i : p + 1; for (let k = from; k <= i; k++) prec[k] = v / (i - from + 1); p = i; }
+  const temp = lerp(h.temperature_2m), pres = lerp(h.pressure_msl), prec = new Array(n).fill(null), blk = new Array(n).fill(null); let p = -1;
+  // cada valor de chuva da IA é o total de um período (em geral 6 horas); blk guarda o início, o fim e o total do período de cada hora
+  for (let i = 0; i < n; i++){ const v = h.precipitation?.[i]; if (v == null) continue; const from = p < 0 || i - p > 12 ? i : p + 1; for (let k = from; k <= i; k++){ prec[k] = v / (i - from + 1); blk[k] = [from, i, v]; } p = i; }
   const r24 = prec.map((_, i) => { if (prec[i] == null) return null; let t = 0; for (let k = Math.max(0, i - 23); k <= i; k++) t += prec[k] ?? 0; return t; });
   const pfall = pres.map((v, i) => v != null && i >= 24 && pres[i - 24] != null ? pres[i - 24] - v : null);
   const idx = new Map(h.time.map((t, i) => [t, i]));
-  return AI.ser = { name:AI.data.aiName || "AIGFS", at:t => { const i = idx.get(t); return i == null ? null : { temp:temp[i], prec:prec[i], r24:r24[i], pres:pres[i], pfall:pfall[i] }; } };
+  return AI.ser = { name:AI.data.aiName || "AIGFS", at:t => { const i = idx.get(t); return i == null ? null : { temp:temp[i], prec:prec[i], r24:r24[i], pres:pres[i], pfall:pfall[i], blk:blk[i] && { id:blk[i][0], from:h.time[Math.max(0, blk[i][0] - 1)], to:h.time[blk[i][1]], sum:blk[i][2] } }; } };
 }
 // cartão em "Os 5 modelos": uma frase de resumo; a comparação dia a dia fica dentro de cada dia, na linha "IA"
 function renderAI(A){
@@ -1356,13 +1383,24 @@ function analyze(results){
     s.cape = fillGaps(s.cape);
     const shear = fillGaps(times.map((_,i) => shearMs(s.wind_speed_10m[i], s.wind_direction_10m[i], s.wind_speed_500hPa[i], s.wind_direction_500hPa[i])));
     const r24 = times.map((_,i) => rolling(s.precipitation, i, 24));
+    // chuva acumulada: cada hora de chuva recebe o pior acumulado de 24 horas seguidas que a contém (o episódio inteiro, do começo
+    // ao fim), em vez da soma das 24 horas anteriores, que continuava alta depois de a chuva parar
+    const wet = s.precipitation.map(p => (p ?? 0) >= 0.5);
+    const ep24 = times.map((_, i) => { let v = null; for (let j = i; j < Math.min(times.length, i + 24); j++) if (r24[j] != null && (v == null || r24[j] > v)) v = r24[j]; return v; });
+    // tempestade: gatilho (o modelo forma pancada ou trovoada) e índice; vale o gatilho até 1 hora antes ou depois e o maior índice até 3 horas
+    const thv = times.map((_, i) => THUNDER.includes(s.weather_code?.[i])), hasSh = s.showers.some(x => x != null && x > 0);
+    const trig = times.map((_, i) => thv[i] || (hasSh ? (s.showers[i] ?? 0) >= CFG.trig.showers : (s.precipitation[i] ?? 0) >= CFG.trig.rain && (s.cape[i] ?? 0) >= CFG.trig.cape));
+    const wms0 = times.map((_, i) => s.cape[i] == null || shear[i] == null ? null : Math.sqrt(2 * Math.max(0, s.cape[i])) * shear[i]);
+    const around = (arr, i, k, f) => { let o = null; for (let j = Math.max(0, i - k); j <= Math.min(arr.length - 1, i + k); j++) o = f(o, arr[j]); return o; };
+    const trigN = times.map((_, i) => !!around(trig, i, 1, (o, v) => o || v)), thN = times.map((_, i) => !!around(thv, i, 1, (o, v) => o || v));
+    const wms = times.map((_, i) => around(wms0, i, 3, (o, v) => v != null && (o == null || v > o) ? v : o));
     const pfall = times.map((_,i) => i >= 24 && s.pressure_msl[i-24] != null && s.pressure_msl[i] != null ? s.pressure_msl[i-24] - s.pressure_msl[i] : null);
     const maxOf = arr => { let v = null, t = null; for (const i of idx) if (arr[i] != null && (v == null || arr[i] > v)) { v = arr[i]; t = times[i]; } return {v, t}; };
     const minOf = arr => { let v = null, t = null; for (const i of idx) if (arr[i] != null && (v == null || arr[i] < v)) { v = arr[i]; t = times[i]; } return {v, t}; };
     // nota de risco de cada hora (todas as horas, para abrir qualquer um dos 10 dias)
     const sc = { gust: times.map((_, i) => score(s.wind_gusts_10m[i], CFG.thr.gust)),
-      rain: times.map((_, i) => Math.max(score(s.precipitation[i], CFG.thr.rain1), score(r24[i], CFG.thr.rain24))),
-      storm: times.map((_, i) => stormScore(s.cape[i], shear[i])),
+      rain: times.map((_, i) => Math.max(score(s.precipitation[i], CFG.thr.rain1), wet[i] ? score(ep24[i], CFG.thr.rain24) : 0)),
+      storm: times.map((_, i) => trigN[i] ? score(wms[i], CFG.thr.storm) : 0),
       cyclone: times.map((_, i) => s.pressure_msl[i] != null && s.pressure_msl[i] <= CFG.pceil ? score(pfall[i], CFG.thr.pfall) : 0) };
     let sb = { s:-1, cape:null, shear:null, t:null };
     idx.forEach(i => { if (sc.storm[i] > sb.s) sb = { s:sc.storm[i], cape:s.cape[i], shear:shear[i], t:times[i] }; });
@@ -1376,7 +1414,7 @@ function analyze(results){
     for (const d in daily){ const o = daily[d]; o.tmin = o.temps.length ? Math.min(...o.temps) : null; o.tmax = o.temps.length ? Math.max(...o.temps) : null;
       o.gmax = o.gusts.length ? Math.max(...o.gusts) : null; if (!o.n) o.rain = null; o.cloud = o.cl.length ? o.cl.reduce((a, b) => a + b, 0) / o.cl.length : null; }
     const grid = { lat:json.latitude, lon:json.longitude, elev:json.elevation, km: distKm(place, { lat:json.latitude, lon:json.longitude }) };
-    return { ...m, ok:true, usedId:json.usedId, meta, grid, s, shear, r24, pfall, sc, gust, rain1, rain24, pf, pmin, cape, stormBest:sb, daily,
+    return { ...m, ok:true, usedId:json.usedId, meta, grid, s, shear, r24, ep24, wet, wms, trigN, thN, hasSh, wmsMax:maxOf(wms).v, pfall, sc, gust, rain1, rain24, pf, pmin, cape, stormBest:sb, daily,
       lv: { gust: lvOf(gust.v, CFG.thr.gust), rain: Math.max(lvOf(rain1.v, CFG.thr.rain1), lvOf(rain24.v, CFG.thr.rain24)),
             storm: lvOfScore(Math.max(0, sb.s)), cyclone: lvOfScore(Math.max(0, ...idx.map(i => sc.cyclone[i]))) } };
   });
@@ -1390,16 +1428,22 @@ function analyze(results){
   let a0 = times.findIndex(t => t.slice(0, 10) === times[i0].slice(0, 10)); if (a0 < 0) a0 = i0;
   const allIdx = []; for (let i = a0; i < times.length; i++) allIdx.push(i);
   const tlAll = allIdx.map((i, j) => { const sp2 = stormPair(i);
-    const s = { gust: cons(ok.map(m => m.sc.gust[i])) ?? 0, rain: cons(ok.map(m => m.sc.rain[i])) ?? 0, storm: cons(ok.map(m => m.sc.storm[i])) ?? 0, cyclone: cons(ok.map(m => m.sc.cyclone[i])) ?? 0 };
+    // chuva: o acordo é sobre a quantidade (2 modelos com o mesmo acumulado em 24 horas que se cruzam); o risco vale nas horas em que
+    // algum modelo que prevê esse acumulado tem chuva. Chuva forte em 1 hora continua exigindo 2 modelos na mesma hora.
+    const rainEp = cons(ok.map(m => m.ep24[i])), rainGate = ok.some(m => m.wet[i] && (m.ep24[i] ?? 0) >= CFG.thr.rain24[0]);
+    const s = { gust: cons(ok.map(m => m.sc.gust[i])) ?? 0, rain: Math.max(cons(ok.map(m => score(m.s.precipitation[i], CFG.thr.rain1))) ?? 0, rainGate ? score(rainEp, CFG.thr.rain24) : 0), storm: cons(ok.map(m => m.sc.storm[i])) ?? 0, cyclone: cons(ok.map(m => m.sc.cyclone[i])) ?? 0 };
     const lv = { gust: lvOfScore(s.gust), rain: lvOfScore(s.rain), storm: lvOfScore(s.storm), cyclone: lvOfScore(s.cyclone) };
-    const per = ok.map(m => ({ name:m.name, gust:m.s.wind_gusts_10m[i], rain1:m.s.precipitation[i], r24:m.r24[i], cape:m.s.cape[i], shear:m.shear[i], temp:m.s.temperature_2m[i], feel:m.s.apparent_temperature?.[i] ?? null, dir:m.s.wind_direction_10m[i],
+    const per = ok.map(m => ({ name:m.name, gust:m.s.wind_gusts_10m[i], rain1:m.s.precipitation[i], r24:m.r24[i], ep:m.wet[i] ? m.ep24[i] : null, wms:m.wms[i], trig:m.trigN[i], thN:m.thN[i], cape:m.s.cape[i], shear:m.shear[i], temp:m.s.temperature_2m[i], feel:m.s.apparent_temperature?.[i] ?? null, dir:m.s.wind_direction_10m[i],
       llj:m.s.wind_speed_850hPa?.[i] ?? null, cin:m.s.convective_inhibition?.[i] == null ? null : Math.abs(m.s.convective_inhibition[i]),
       sun:m.s.sunshine_duration?.[i] ?? null, cloud:m.s.cloud_cover?.[i] ?? null, uv:m.s.uv_index?.[i] ?? null, vpd:m.s.vapour_pressure_deficit?.[i] ?? null, dew:m.s.dew_point_2m?.[i] ?? null, day:m.s.is_day?.[i] ?? null,
       lv:{ gust:lvOfScore(m.sc.gust[i]), rain:lvOfScore(m.sc.rain[i]), storm:lvOfScore(m.sc.storm[i]), cyclone:lvOfScore(m.sc.cyclone[i]), thunder:THUNDER.includes(m.s.weather_code?.[i]) ? 1 : 0, fog:isFog(m.s, i) ? 1 : 0 }, pfall:m.pfall[i], vis:m.s.visibility?.[i] ?? null, rh:m.s.relative_humidity_2m?.[i] ?? null }));
-    lv.thunder = per.filter(p => p.lv.thunder).length >= 2 ? 1 : 0;
+    // raios e trovoada: 2 modelos dentro de 3 horas (os modelos erram a hora de uma trovoada com facilidade)
+    lv.thunder = per.filter(p => p.thN).length >= 2 ? 1 : 0;
+    // ambiente favorável sem gatilho: 2 modelos com índice em nível de alerta, mas sem acordo de pancadas (vira nota, não risco)
+    const env = !lv.storm && per.filter(p => (p.wms ?? 0) >= CFG.thr.storm[1]).length >= 2;
     lv.fog = per.filter(p => p.lv.fog).length >= 2 ? 1 : 0;
-    return { t: times[i], i, j, s, lv, per, l: Math.max(lv.gust, lv.rain, lv.storm),
-      v: { gust: cons(ok.map(m => m.s.wind_gusts_10m[i])), rain1: cons(ok.map(m => m.s.precipitation[i])), rain24: cons(ok.map(m => m.r24[i])),
+    return { t: times[i], i, j, s, lv, per, env, l: Math.max(lv.gust, lv.rain, lv.storm),
+      v: { gust: cons(ok.map(m => m.s.wind_gusts_10m[i])), rain1: cons(ok.map(m => m.s.precipitation[i])), rain24: cons(ok.map(m => m.r24[i])), rainEp, wms: cons(ok.map(m => m.wms[i])),
            cape: sp2.cape ?? null, shear: sp2.shear ?? null, pres: mid(ok.map(m => m.s.pressure_msl[i]), FLOOR.pres),
            pfall: cons(ok.map(m => m.pfall[i])), temp: mid(ok.map(m => m.s.temperature_2m[i]), FLOOR.temp),
            feel: mid(ok.map(m => m.s.apparent_temperature?.[i]), FLOOR.temp), dew: mid(ok.map(m => m.s.dew_point_2m?.[i]), FLOOR.temp), vpd: median(ok.map(m => m.s.vapour_pressure_deficit?.[i])),
@@ -1415,7 +1459,7 @@ function analyze(results){
     tmin: mid(ok.map(m => m.daily[d]?.tmin), FLOOR.temp), tmax: mid(ok.map(m => m.daily[d]?.tmax), FLOOR.temp),
     gmax: mid(ok.map(m => m.daily[d]?.gmax), FLOOR.gust), rain: mid(ok.map(m => m.daily[d]?.rain), FLOOR.rain24), rainH: mid(ok.map(m => m.daily[d]?.rainH), 4),
     cloud: mid(ok.map(m => m.daily[d]?.cloud), 30), n: ok.filter(m => m.daily[d]?.n >= 20).length,
-    wet: ok.filter(m => m.daily[d]?.n >= 20 && (m.daily[d].rain ?? 0) >= 1).length, storm: ok.filter(m => m.daily[d]?.th > 0).length }]));
+    wet: ok.filter(m => m.daily[d]?.n >= 20 && (m.daily[d].rain ?? 0) >= 1).length, storm: tlAll.some(h => h.t.startsWith(d) && h.lv.thunder) ? 2 : 0 }]));   // ícone de trovoada = mesma regra do risco de raios
   // pico do consenso: o maior valor que pelo menos 2 modelos atingem na mesma hora (é o que decide o nível)
   const peakOf = k => { let v = null, t = null; for (const h of timeline) if (h.v[k] != null && (v == null || h.v[k] > v)) { v = h.v[k]; t = h.t; } return { v, t }; };
   const peak = { gust:peakOf("gust"), rain24:peakOf("rain24"), rain1:peakOf("rain1"), pfall:peakOf("pfall") };
@@ -2081,13 +2125,12 @@ function renderOfficial(){
   if (lastA && $("#band-src").innerHTML){ renderBand(lastA, place); renderDay(lastA); }   // atualiza o topo e a linha do INMET na matriz
   const box = $("#band-off"); if (!box) return;
   const map = `<a href="https://alertas2.inmet.gov.br/" target="_blank" rel="noopener">mapa de avisos do INMET ↗</a>`;
-  const t = d => isNaN(d) ? "" : whenLong(new Date(d).toLocaleString("sv-SE", { timeZone:TZ }).slice(0, 16).replace(" ", "T"));
   if (OFF.err){ box.innerHTML = `<span class="off-none">não consegui consultar o INMET daqui · veja o ${map}</span>`; return; }
   if (!OFF.list){ box.innerHTML = ""; return; }
   if (!OFF.list.length){ box.innerHTML = `<span class="k">nível acima: aviso oficial do INMET</span><span class="off-none">${map}</span>`; return; }
   const M = mergedOfficial();
   const main = `<span class="k">nível acima: aviso oficial do INMET</span>`;
-  const list = M.map(a => `<li><a class="off" data-lv="${a.lv}" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.desc)}"><i></i><b>${esc(a.sev)}</b> · ${esc(a.event)}</a> <span class="off-t">de ${esc(t(a.onset))} até ${esc(t(a.expires))}</span></li>`).join("");
+  const list = M.map(a => `<li><a class="off" data-lv="${a.lv}" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.desc)}"><i></i><b>${esc(a.sev)}</b> · ${esc(a.event)}</a> <span class="off-t">${isNaN(a.onset) || isNaN(a.expires) ? "" : esc(spanTxt(keyOfMs(a.onset), keyOfMs(a.expires)))}</span></li>`).join("");
   box.innerHTML = `${main}<details class="off-all"><summary>${M.length === 1 ? "ver o aviso" : `ver os ${M.length} avisos`} · linha INMET na matriz</summary><ul>${list}</ul><p>${map}</p></details>`;
 }
 /* ====================== faixa ====================== */
@@ -2096,11 +2139,11 @@ function bandMatrix(A, key, tl = A.timeline){
   const n = tl.length, multi = tl[0].t.slice(0, 10) !== tl[n - 1].t.slice(0, 10), nowJ = tl.findIndex(h => h.i === A.i0), names = A.ok.map(m => m.name);
   const perLv = (h, mi) => h.per[mi]?.lv[key] ?? 0, TH = key === "thunder" || key === "fog", FG = key === "fog";
   // o que acende a célula, em cada aba (a matriz mostra nível de risco, não "se chove")
-  const CRIT = { storm:`instabilidade (CAPE) de ${nf(CFG.thr.cape[0])} J/kg ou mais e vento em altura de ${CFG.thr.shear[0]} m/s ou mais, juntos`, thunder:"o modelo prevê trovoada na hora",
-    gust:`rajada de ${CFG.thr.gust[0]} km/h ou mais`, rain:`chuva de ${CFG.thr.rain24[0]} mm ou mais nas 24 horas anteriores, ou ${CFG.thr.rain1[0]} mm ou mais em 1 hora`, cyclone:`pressão caindo ${CFG.thr.pfall[0]} hPa ou mais em 24 horas, com a pressão em ${CFG.pceil} hPa ou menos` };
+  const CRIT = { storm:`o modelo forma pancada ou trovoada perto dessa hora e o índice de tempestade (raiz da instabilidade × vento em altura) chega a ${nf(CFG.thr.storm[0])}`, thunder:"o modelo prevê trovoada (conta quando 2 modelos preveem dentro de 3 horas)",
+    gust:`rajada de ${CFG.thr.gust[0]} km/h ou mais`, rain:`chuva nessa hora, dentro de 24 horas seguidas que somam ${CFG.thr.rain24[0]} mm ou mais; ou ${CFG.thr.rain1[0]} mm ou mais em 1 hora`, cyclone:`pressão caindo ${CFG.thr.pfall[0]} hPa ou mais em 24 horas, com a pressão em ${CFG.pceil} hPa ou menos` };
   // valor do modelo dentro das horas mostradas (e não o pico das 72 horas)
   const isoVal = mi => { const mx = f => { const v = tl.map(h => h.per[mi] ? f(h.per[mi]) : null).filter(x => x != null); return v.length ? Math.max(...v) : null; };
-    return key === "gust" ? `${nf(mx(p => p.gust))} km/h` : key === "rain" ? `${nf(mx(p => p.r24))} mm em 24 horas` : key === "storm" ? `${nf(mx(p => p.cape))} J/kg` : key === "cyclone" ? `queda de ${nf(mx(p => p.pfall), 1)} hPa` : ""; };
+    return key === "gust" ? `${nf(mx(p => p.gust))} km/h` : key === "rain" ? `${nf(mx(p => p.ep ?? p.r24))} mm em 24 horas` : key === "storm" ? `${nf(mx(p => p.cape))} J/kg` : key === "cyclone" ? `queda de ${nf(mx(p => p.pfall), 1)} hPa` : ""; };
   const at = v => TH && v ? (FG ? "f" : "t") : v, nm = v => TH ? (v ? (FG ? "nevoeiro" : "trovoada") : (FG ? "sem nevoeiro" : "sem trovoada")) : LEVEL_NAMES[v], col = v => TH ? (FG ? "#a9c6d8" : "#b18cff") : `var(--lv${v})`;
   const cons = tl.map(h => h.lv[key]);
   const wins = []; for (let j = 0; j < n; j++) if (cons[j] >= 1){ let e = j; while (e + 1 < n && cons[e + 1] >= 1) e++; wins.push([j, e]); j = e; }
@@ -2141,9 +2184,11 @@ function bandMatrix(A, key, tl = A.timeline){
   const agreeN = a >= 0 ? names.filter((_, mi) => inWin(mi)).length : 0;
   // linha da IA (só chuva e queda de pressão, que é o que o AIGFS traz): mesma leitura das linhas dos modelos, mas fora da conta
   const AIS = key === "rain" || key === "cyclone" ? aiSeries() : null;
-  const aiRow = !AIS ? "" : `<span class="mx-ail" title="${AIS.name}: inteligência artificial da NOAA, de 6 em 6 horas. Não entra na conta dos 2 modelos.">IA</span><div class="mx-row air" style="--n:${n}">${tl.map(h => { const x = AIS.at(h.t) || {};
+  const aiRow = !AIS ? "" : `<span class="mx-ail" title="${AIS.name}: inteligência artificial da NOAA, de 6 em 6 horas. Não entra na conta dos 2 modelos.">IA</span><div class="mx-row air" style="--n:${n}">${tl.map((h, jj) => { const x = AIS.at(h.t) || {};
       const v = key === "rain" ? x.prec : x.pfall == null ? null : Math.max(0, x.pfall), on = v != null && v >= IV.min;
       const l = key === "rain" ? (x.r24 == null ? 0 : lvOf(x.r24, CFG.thr.rain24)) : (x.pfall != null && x.pres != null && x.pres <= CFG.pceil ? lvOf(x.pfall, CFG.thr.pfall) : 0);
+      if (key === "rain" && x.blk){ const B = x.blk, wetB = B.sum >= 1, l = lvOf(AIS.at(B.to)?.r24 ?? x.r24, CFG.thr.rain24), prev = AIS.at(tl[jj - 1]?.t)?.blk?.id === B.id, next = AIS.at(tl[jj + 1]?.t)?.blk?.id === B.id;
+        return `<i data-lv="${wetB ? l : 0}"${wetB ? ' data-w="1"' : ""} data-b="${prev && next ? "m" : prev ? "e" : next ? "s" : "o"}" title="${AIS.name} · das ${hourOf(B.from)} às ${hourOf(B.to)}: ${nf(B.sum, B.sum < 10 ? 1 : 0)} mm no período (a IA informa só o total, sem a hora exata)${wetB && l ? " · " + LEVEL_NAMES[l] : ""}"></i>`; }
       return `<i data-lv="${l}"${!l && on ? ' data-p="1"' : ""} title="${AIS.name} · ${hourOf(h.t)} · ${v == null ? "sem dado" : l ? LEVEL_NAMES[l] : on ? "previsto, abaixo do limite" : "não prevê"}${key === "rain" && x.r24 != null ? ` · ${nf(x.r24)} mm em 24 horas` : v != null && key === "cyclone" ? ` · queda de ${nf(v, 1)} hPa` : ""}"></i>`; }).join("")}</div><div></div>`;
   // riscos isolados (um modelo só): mostra como etiquetas quando não há consenso
   const iso = a >= 0 ? [] : names.map((nmd, mi) => { const j = tl.findIndex(h => perLv(h, mi) >= 1); if (j < 0) return null; const mx = Math.max(...tl.map(h => perLv(h, mi)));
@@ -2162,22 +2207,23 @@ function bandMatrix(A, key, tl = A.timeline){
 function renderBand(A, place){
   const L = A.levels, ok = A.ok; const lv = Math.max(L.gust, L.rain, L.storm, L.cyclone, L.thunder ? 1 : 0);   // trovoada com acordo = atenção (como o aviso amarelo do INMET)
   const parts = [];
-  if (L.gust) parts.push(`rajadas de até ${nf(A.peak.gust.v)} km/h`);
-  if (L.rain) parts.push(`até ${nf(A.peak.rain24.v)} mm de chuva em 24 horas`);
-  if (L.storm) parts.push("condições para tempestades fortes com granizo");
+  // cada número diz quando: a rajada, na hora do pico; a chuva, as 24 horas que terminam no pico (o valor de cada hora é a chuva da hora anterior)
+  const at = t => t ? `, ${dWord(t)} às ${hourOf(t)}` : "";
+  if (L.gust) parts.push(`rajadas de até ${nf(A.peak.gust.v)} km/h${at(A.peak.gust.t)}`);
+  if (L.rain) parts.push(`até ${nf(A.peak.rain24.v)} mm de chuva em 24 horas${A.peak.rain24.t ? `, ${spanTxt(keyOfMs(tDate(A.peak.rain24.t).getTime() - 864e5), A.peak.rain24.t)}` : ""}`);
+  if (L.storm) parts.push(L.storm >= 2 ? "condições para tempestades fortes, com granizo e vendaval" : "tempestades possíveis, com rajadas e granizo isolados");
   if (L.cyclone) parts.push("pressão caindo rápido");
   if (L.thunder && !L.storm) parts.push("trovoadas previstas");
   const elev = median(ok.map(m => m.grid?.elev));
   $("#band-place").textContent = `${place.name} · ${place.lat.toFixed(4)}, ${place.lon.toFixed(4)}${elev != null ? ` · ${nf(elev)} m` : ""} · ${hourOf(nowKey() + ":00")}`;
   // nível do topo = aviso oficial do INMET (mesmos critérios deles); os modelos ficam logo abaixo, para análise própria
   const modelTxt = lv ? cap1(parts.join(" · ")) : "nada relevante nas próximas 72 horas";
-  const tt = d => whenLong(new Date(d).toLocaleString("sv-SE", { timeZone:TZ }).slice(0, 16).replace(" ", "T"));
   if (OFF.list && !OFF.err){
     const now = Date.now(), M = mergedOfficial().filter(a => a.expires > now && a.onset < now + 72 * 36e5);
     const top = [...M].sort((a, b) => b.lv - a.lv || a.onset - b.onset)[0], olv = top ? top.lv : 0;
     $("#band").dataset.lv = olv;
     $("#band-lv").textContent = ["Sem aviso", "Perigo potencial", "Perigo", "Grande perigo"][olv];
-    $("#band-title").textContent = top ? `${top.event} · ${top.onset <= now ? `até ${tt(top.expires)}` : `de ${tt(top.onset)} até ${tt(top.expires)}`}` : "Nenhum aviso do INMET nas próximas 72 horas";
+    $("#band-title").textContent = top ? `${top.event} · ${top.onset <= now ? untilTxt(keyOfMs(top.expires)) : spanTxt(keyOfMs(top.onset), keyOfMs(top.expires))}` : "Nenhum aviso do INMET nas próximas 72 horas";
   } else {
     $("#band").dataset.lv = lv; $("#band-lv").textContent = LEVEL_NAMES[lv];
     $("#band-title").textContent = OFF.err ? cap1(modelTxt) : "Consultando os avisos do INMET…";
@@ -2188,7 +2234,7 @@ function renderBand(A, place){
 /* ====================== riscos dos 10 dias (resumo) e painel do dia ====================== */
 const DAY = { d:null, place:null, user:false };
 const DKEYS = ["temp","rain","gust","storm","thunder","cyclone","fog"];
-const DNAME = { temp:"Temperatura", rain:"Chuva", gust:"Vento", storm:"Tempestade", thunder:"Raios", cyclone:"Queda de pressão", fog:"Nevoeiro" };
+const DNAME = { temp:"Temperatura", rain:"Chuva", gust:"Vento", storm:"Tempestade severa", thunder:"Raios e trovoada", cyclone:"Queda de pressão", fog:"Nevoeiro" };
 const RORDER = ["storm","gust","rain","thunder","cyclone","fog"];
 const perOn = (h, mi, k) => (h.per[mi]?.lv[k] ?? 0) >= 1;
 // períodos com acordo (2 ou mais modelos na mesma hora); intervalos de até 2 horas viram um período só
@@ -2198,10 +2244,10 @@ function riskWins(tl, k){ const w = [];
 function peakTxt(k, hs){
   const mx = f => Math.max(...hs.map(f).filter(v => v != null)), v = (f, d = 0) => { const x = mx(f); return isFinite(x) ? nf(x, d) : "—"; };
   if (k === "gust") return `rajadas de até ${v(h => h.v.gust)} km/h`;
-  if (k === "rain") return `até ${v(h => h.v.rain24)} mm em 24 horas`;
+  if (k === "rain") return `até ${v(h => h.v.rainEp)} mm em 24 horas`;
   if (k === "storm") { const b = hs.reduce((a, h) => (h.v.cape ?? 0) > (a.v.cape ?? 0) ? h : a, hs[0]); return `instabilidade de ${nf(b.v.cape)} J/kg e vento em altura de ${nf(b.v.shear)} m/s`; }
   if (k === "cyclone") return `pressão caindo ${v(h => h.v.pfall, 1)} hPa em 24 horas`;
-  if (k === "thunder") return `até ${v(h => h.per.filter(p => p.lv.thunder).length)} de ${hs[0].per.length} modelos na mesma hora`;
+  if (k === "thunder") return `até ${v(h => h.per.filter(p => p.thN).length)} de ${hs[0].per.length} modelos dentro de 3 horas`;
   if (k === "fog") { const vis = Math.min(...hs.map(h => { const a = h.per.map(p => p.vis).filter(x => x != null).sort((x, y) => x - y); return a.length >= 2 ? a[1] : 1e9; }));
     return vis < 1e9 ? `visibilidade de até ${vis < 1000 ? nf(vis) + " m" : nf(vis / 1000, 1) + " km"}` : "nevoeiro ou cerração"; }
   return ""; }
@@ -2246,7 +2292,7 @@ function renderRiskList(A){
   const fut = A.tlAll.filter(h => h.i >= A.i0 && days.includes(h.t.slice(0, 10)));
   const solo = RORDER.filter(k => !byK.some(e => e.k === k)).map(k => { const h = fut.find(h => h.per.filter((_, mi) => perOn(h, mi, k)).length === 1); return h ? { k, d:h.t.slice(0, 10), who:names.filter((_, mi) => perOn(h, mi, k)) } : null; }).filter(Boolean);
   if (solo.length) html += `<p class="rsolo"><span>sinais isolados, de um modelo só:</span> ${solo.map(x => `<button type="button" class="rlink solo" data-d="${x.d}" data-k="${x.k}">${DNAME[x.k].toLowerCase()} ${esc(dayPhrase(x.d))} (${esc(joinPt(x.who))})</button>`).join("")}</p>`;
-  html += `<p class="rkey"><span><b>Regra deste painel</b>, não do INMET: só conta como risco quando pelo menos 2 dos 5 modelos preveem na mesma hora. Os níveis usam os limites de vento e chuva do INMET, mas não são avisos dele; o aviso oficial fica no topo. Cada risco aparece dentro do seu dia, na lista abaixo.</span></p>`;
+  html += `<p class="rkey"><span><b>Regra deste painel</b>, não do INMET: só conta como risco quando pelo menos 2 dos 5 modelos concordam. Para vento e chuva forte em 1 hora, na mesma hora; para chuva acumulada, na mesma quantidade em 24 horas; para raios e tempestade severa, com até 3 horas de diferença. Os níveis de vento e chuva usam os limites do INMET, mas não são avisos dele; o aviso oficial fica no topo.</span></p>`;
   $("#rlist").innerHTML = html;
   $("#rlist").querySelectorAll("[data-d]").forEach(c => c.onclick = () => openDay(c.dataset.d, c.dataset.k));
   // para escolher o dia que abre sozinho: do mais grave para o mais leve
@@ -2271,11 +2317,11 @@ function tempModels(A, d){
   const lo = Math.floor(Math.min(...all)) - 1, hi = Math.ceil(Math.max(...all)) + 1, X = t => (t - lo) / (hi - lo) * 100;
   const sp = robust(rows.map(r => r?.hi ?? null), FLOOR.temp), outI = new Set((sp.out || []).map(o => o.i));
   const bar = (r, cls = "") => `<span class="tmb ${cls}" style="left:${X(r.lo)}%;width:${Math.max(1.5, X(r.hi) - X(r.lo))}%;background:${tempGrad(r.lo, r.hi)}"></span>`;
-  const line = (nm, r, cls, o) => `<div class="tm-row${cls ? " " + cls : ""}"><span class="tm-n">${esc(nm)}</span><span class="tm-t">${r ? bar(r) : ""}</span><span class="tm-v">${r ? `<b style="color:var(--tmin)">${nf(r.lo)}°</b> <b style="color:var(--tmax)">${nf(r.hi)}°</b>` : "—"}${o ? ` <em>destoa</em>` : ""}</span></div>`;
+  const line = (nm, r, cls, o) => `<div class="tm-row${cls ? " " + cls : ""}"><span class="tm-n">${esc(nm)}</span><span class="tm-t">${r ? bar(r) : ""}</span><span class="tm-v">${r ? `<b style="color:var(--tmin)"${cls === "ai" ? ' title="mínima aproximada: a IA não tem dado na hora mais fria do dia"' : ""}>${cls === "ai" ? "≈" : ""}${nf(r.lo)}°</b> <b style="color:var(--tmax)">${nf(r.hi)}°</b>` : "—"}${o ? ` <em>destoa</em>` : ""}</span></div>`;
   const ticks = Array.from({ length:hi - lo + 1 }, (_, i) => lo + i).filter(t => t % (hi - lo > 14 ? 5 : 2) === 0).map(t => `<span style="left:${X(t)}%">${t}°</span>`).join("");
   return `<div class="tm">${ok.map((m, mi) => line(m.name, rows[mi], outI.has(mi) ? "out" : "", outI.has(mi))).join("")}
     ${line("mediana", ds.tmin != null ? { lo:ds.tmin, hi:ds.tmax } : null, "cons")}${aiR ? line("IA", aiR, "ai") : ""}<div class="tm-row tm-ax"><span></span><span class="tm-t">${ticks}</span><span></span></div></div>
-    <div class="mx-crit">cada faixa vai da mínima à máxima do dia em um modelo; a linha <b>mediana</b> é o que vale na página (o modelo que destoa, em rosa, fica de fora)${aiR ? ` · <b class="ai-tagl">IA</b> = ${AIS.name}, a inteligência artificial da NOAA: segunda opinião, fora da conta; como vem de 6 em 6 horas, pode perder o pico do dia` : ""}</div>`;
+    <div class="mx-crit">cada faixa vai da mínima à máxima do dia em um modelo; a linha <b>mediana</b> é o que vale na página (o modelo que destoa, em rosa, fica de fora)${aiR ? ` · <b class="ai-tagl">IA</b> = ${AIS.name}, a inteligência artificial da NOAA: segunda opinião, fora da conta. Ela só informa a temperatura às 03:00, 09:00, 15:00 e 21:00, então a mínima (≈) é aproximada: a hora mais fria, perto das 06:00, fica entre duas amostras` : ""}</div>`;
 }
 function renderDay(A){
   const box = $("#dayp");
@@ -2409,8 +2455,8 @@ const LANES = [
   { key:"temp", name:"Temperatura", unit:"°C", sub:"no ar", val:h => h.v.temp, per:p => p.temp, thr:() => [], min:0, temp:true },
   { key:"gust", name:"Vento", unit:"km/h", sub:"rajada", val:h => h.v.gust, per:p => p.gust, thr:() => CFG.thr.gust, min:40 },
   { key:"rain", name:"Chuva", unit:"mm", sub:"em cada hora", val:h => h.v.rain1, per:p => p.rain1, thr:() => CFG.thr.rain1, min:3, bars:true, dec:1 },
-  { key:"storm", name:"Tempestade", unit:"J/kg", sub:"instabilidade", val:h => h.v.cape, per:p => p.cape, thr:() => CFG.thr.cape, min:1200 },
-  { key:"thunder", name:"Raios", unit:"modelos", sub:"com trovoada", val:h => h.per.filter(p => p.lv.thunder).length, per:p => p.lv?.thunder ? 1 : 0, thr:() => [2, 3, 5], min:5 },
+  { key:"storm", name:"Tempestade severa", unit:"J/kg", sub:"instabilidade", val:h => h.v.cape, per:p => p.cape, thr:() => CFG.thr.cape, min:1200 },
+  { key:"thunder", name:"Raios e trovoada", unit:"modelos", sub:"com trovoada", val:h => h.per.filter(p => p.lv.thunder).length, per:p => p.lv?.thunder ? 1 : 0, thr:() => [2, 3, 5], min:5 },
   { key:"fog", name:"Nevoeiro", unit:"modelos", sub:"com nevoeiro", val:h => h.per.filter(p => p.lv.fog).length, per:p => p.lv?.fog ? 1 : 0, thr:() => [2, 3, 5], min:5, col:"#a9c6d8" },
   { key:"cyclone", name:"Pressão", unit:"hPa", sub:"queda em 24 horas", val:h => Math.max(0, h.v.pfall ?? 0), per:p => p.pfall == null ? null : Math.max(0, p.pfall), thr:() => CFG.thr.pfall, min:4, dec:1 },
 ];
@@ -2581,7 +2627,7 @@ function renderHourDetail(){
       ${chips("cyclone", x => nf(x, 1) + " hPa", p => p.pfall == null ? null : Math.max(0, p.pfall))}
     </div>
     <div class="hrow" data-k="thunder" data-lv="${h.lv.thunder ? 1 : 0}">
-      <div class="k"><b>Raios</b><span class="label">${h.lv.thunder ? "Atenção" : "Sem risco"}</span></div>
+      <div class="k"><b>Raios e trovoada</b><span class="label">${h.lv.thunder ? "Atenção" : "Sem risco"}</span></div>
       <p>${(() => { const w = h.per.filter(p => p.lv.thunder).map(p => p.name); return w.length ? `<b>${w.length} de ${h.per.length}</b> modelos preveem trovoada nesta hora (${joinPt(w)}).` : "Nenhum modelo prevê trovoada nesta hora."; })()}</p>
     </div>
     <div class="hrow" data-k="fog" data-lv="${h.lv.fog ? "f" : 0}">
@@ -2820,8 +2866,8 @@ function renderModelViz(A){
       <div class="mstrip" style="padding-top:${22 + 14 * Math.max(0, ...order.filter(o => o.up).map(o => o.lvl))}px;padding-bottom:${14 * Math.max(0, ...order.filter(o => !o.up).map(o => o.lvl + 1))}px"><div class="mtrack">${zones}${dots}</div><div class="mticks">${ticks}</div></div>
       <div class="mcons"${M.ing ? "" : ` data-lv="${lv}"`}><small>2 ou mais modelos</small><b>${nf(cs, M.dec || 0)}</b><span>${M.ing ? "sozinho não é risco" : LEVEL_NAMES[lv].toLowerCase()}</span></div></div>`;
   }).join("");
-  const why = m => m.lv.storm ? LEVEL_NAMES[m.lv.storm] : (m.cape.v ?? 0) >= CFG.thr.cape[0] && (shAt(m) ?? 0) < CFG.thr.shear[0] ? "sem risco · vento em altura fraco" : (shAt(m) ?? 0) >= CFG.thr.shear[0] && (m.cape.v ?? 0) < CFG.thr.cape[0] ? "sem risco · ar pouco instável" : (m.cape.v ?? 0) >= CFG.thr.cape[0] ? "sem risco · não na mesma hora" : "sem risco";
-  const storm = `<div class="mrow mstorm"><div class="mname">Tempestade<small>instabilidade e vento em altura juntos</small></div>
+  const why = m => m.lv.storm ? LEVEL_NAMES[m.lv.storm] : (m.wmsMax ?? 0) >= CFG.thr.storm[0] ? "sem risco · ambiente favorável, mas não forma pancadas" : "sem risco";
+  const storm = `<div class="mrow mstorm"><div class="mname">Tempestade severa<small>índice de tempestade, com pancadas previstas</small></div>
     <div class="mchips">${ok.map(m => `<span class="mchip" data-lv="${m.lv.storm}" style="--mc:${m.color}"><i></i><b>${esc(m.name)}</b> ${esc(why(m))}</span>`).join("")}</div><div></div></div>`;
   $("#mviz").innerHTML = `<div class="mleg2">${ok.map(m => `<span><i style="background:${m.color}"></i>${esc(m.name)}</span>`).join("")}<span class="mk">cada ponto = pico do modelo nas próximas 72 horas · contorno rosa = destoa dos outros</span></div>${rows}${storm}`;
 }
@@ -2857,7 +2903,7 @@ function renderModels(A, E){
     // ingredientes (energia, vento em altura): sem cor de risco; "▲" quando passam do mínimo para tempestade
     const ing = (v, thr, d=0, key) => `<td class="num${key && outN(key).has(m.name) ? " dz" : ""}" style="--w:${bw(v, key)}%"><span class="ti${v != null && v >= thr ? " hi" : ""}">${nf(v,d)}</span></td>`;
     const ic = m.cape.t ? A.times.indexOf(m.cape.t) : -1, shAtCape = ic >= 0 ? m.shear[ic] : null;   // vento em altura na hora de maior energia
-    const why = m.lv.storm ? "" : (m.cape.v ?? 0) >= CFG.thr.cape[0] && (shAtCape ?? 0) < CFG.thr.shear[0] ? "vento em altura fraco" : (shAtCape ?? 0) >= CFG.thr.shear[0] && (m.cape.v ?? 0) < CFG.thr.cape[0] ? "ar pouco instável" : (m.cape.v ?? 0) >= CFG.thr.cape[0] ? "não na mesma hora" : "";
+    const why = m.lv.storm ? "" : (m.wmsMax ?? 0) >= CFG.thr.storm[0] ? "não forma pancadas" : "";
     return `<tr><td><b style="color:${m.color}">●</b> <b>${esc(m.name)}</b></td>
       ${c(m.gust.v, m.lv.gust, 0, "gust")}<td class="muted">${m.gust.t ? `${weekday(m.gust.t)}, ${hourOf(m.gust.t)}` : "—"}</td>
       ${c(m.rain24.v, lvOf(m.rain24.v, CFG.thr.rain24), 0, "rain24")}${c(m.rain1.v, lvOf(m.rain1.v, CFG.thr.rain1), 1, "rain1")}
@@ -2953,21 +2999,24 @@ function stormExtras(tl){
 // classifica cada hora: instabilidade suficiente? cisalhamento suficiente? os dois?
 function stormKinds(tl){
   const capeOk = CFG.thr.cape[0], shearOk = CFG.thr.shear[0];
-  return tl.map(h => { const c = h.v.cape, sh = h.v.shear, a = c != null && c >= capeOk, b = sh != null && sh >= shearOk; return { t:h.t, c, sh, k: a && b ? "both" : b ? "shear" : a ? "cape" : "none" }; });
+  // vermelho = hora com risco pela regra (índice e pancadas); as outras cores só descrevem o ambiente
+  return tl.map(h => { const c = h.v.cape, sh = h.v.shear, a = c != null && c >= capeOk, b = sh != null && sh >= shearOk; return { t:h.t, c, sh, k: (h.lv.storm ?? 0) >= 1 ? "both" : a ? "cape" : b ? "shear" : "none" }; });
 }
 function stormStory(tl){
   const K = stormKinds(tl);
   const both = K.filter(x => x.k === "both"), maxC = Math.max(...K.map(x => x.c ?? 0)), maxS = Math.max(...K.map(x => x.sh ?? 0));
   const capeOk = CFG.thr.cape[0], shearOk = CFG.thr.shear[0];
   if (both.length){ const pk = both.reduce((a,b) => (b.c ?? 0) > (a.c ?? 0) ? b : a);
-    return { k:"both", kinds:K.map(x => x.k), html:`<b>Os dois ingredientes aparecem juntos em ${both.length} ${both.length === 1 ? "hora" : "horas"}</b>, com o pico às ${hourOf(pk.t)} (instabilidade ${nf(pk.c)} J/kg e cisalhamento ${nf(pk.sh)} m/s). É nessas horas, marcadas em vermelho no topo, que uma tempestade pode virar supercélula, com granizo, ventania ou tornado.` }; }
+    return { k:"both", kinds:K.map(x => x.k), html:`<b>Tempestade severa possível em ${both.length} ${both.length === 1 ? "hora" : "horas"}</b>, com o pico às ${hourOf(pk.t)} (instabilidade ${nf(pk.c)} J/kg e vento em altura ${nf(pk.sh)} m/s). Nessas horas, marcadas em vermelho no topo, pelo menos 2 modelos formam pancadas e o índice de tempestade passa de ${nf(CFG.thr.storm[0])}: pode haver granizo, vendaval ou, mais raramente, tornado.` }; }
+  if (tl.some(h => h.env))
+    return { k:"cape", kinds:K.map(x => x.k), html:`<b>Ambiente favorável a tempestade severa, mas os modelos não formam pancadas nessas horas.</b> Instabilidade de até ${nf(maxC)} J/kg e vento em altura de até ${nf(maxS)} m/s. Sem nível de risco; se alguma tempestade se formar, pode ser forte.` };
   if (maxS >= shearOk && maxC < capeOk)
-    return { k:"shear", kinds:K.map(x => x.k), html:`<b>Vento em altura forte, mas ar pouco instável.</b> O vento em altura chega a ${nf(maxS)} m/s, forte o bastante para organizar uma tempestade, porém a instabilidade não passa de ${nf(maxC)} J/kg (o mínimo seria ${nf(capeOk)}). Sem ar instável, não se formam tempestades severas: pode chover e até trovejar, mas sem supercélulas. Atenção ao vento, que pode descer em rajadas com a chuva.` };
+    return { k:"shear", kinds:K.map(x => x.k), html:`<b>Vento em altura forte, com pouca instabilidade.</b> O vento em altura chega a ${nf(maxS)} m/s e a instabilidade a ${nf(maxC)} J/kg. O índice de tempestade não chega a ${nf(CFG.thr.storm[0])} com pancadas previstas por 2 modelos, então fica sem risco. No Sul, esse tipo de ambiente às vezes basta para vendaval: vale acompanhar.` };
   if (maxC >= capeOk && maxS < shearOk)
     return { k:"cape", kinds:K.map(x => x.k), html:`<b>Ar instável, mas vento em altura fraco.</b> Há instabilidade (até ${nf(maxC)} J/kg), mas o vento em altura fica em ${nf(maxS)} m/s. As tempestades tendem a ser pancadas fortes e curtas, com raios, que se desmancham rápido.` };
   if (maxC >= capeOk && maxS >= shearOk)
-    return { k:"cape", kinds:K.map(x => x.k), html:`<b>Os dois ingredientes aparecem, mas em horas diferentes.</b> A instabilidade chega a ${nf(maxC)} J/kg e cisalhamento a ${nf(maxS)} m/s, só que nunca ao mesmo tempo. Sem a combinação, o risco de tempestade severa fica baixo.` };
-  return { k:"none", kinds:K.map(x => x.k), html:`<b>Nenhum ingrediente em nível de risco neste dia.</b> Instabilidade máxima de ${nf(maxC)} J/kg e cisalhamento de até ${nf(maxS)} m/s.` };
+    return { k:"cape", kinds:K.map(x => x.k), html:`<b>Há instabilidade e vento em altura, mas sem acordo de pancadas na mesma hora.</b> A instabilidade chega a ${nf(maxC)} J/kg e o vento em altura a ${nf(maxS)} m/s. Sem pancadas previstas por 2 modelos, fica sem risco.` };
+  return { k:"none", kinds:K.map(x => x.k), html:`<b>Nada em nível de risco neste dia.</b> Instabilidade máxima de ${nf(maxC)} J/kg e vento em altura de até ${nf(maxS)} m/s.` };
 }
 // gráfico de ingredientes de tempestade do dia aberto
 function renderStormChart(A, tl){
@@ -2977,7 +3026,7 @@ function renderStormChart(A, tl){
   const so = baseOpts("instabilidade J/kg"); so.plugins.tooltip.callbacks.title = items => whenTitle(tl[items[0].dataIndex].t);
   so.scales.y2 = { position:"right", title:{display:true, text:"cisalhamento m/s", color:css("--muted")}, ticks:{color:css("--muted"), font:{family:"IBM Plex Mono", size:10}}, grid:{drawOnChartArea:false}, min:0 };
   so.scales.y.min = 0; so.scales.y.suggestedMax = CFG.thr.cape[0] + 250; so.scales.y2.suggestedMax = CFG.thr.shear[2] + 3;
-  so.plugins.bands = { list:[ { from:CFG.thr.cape[0], to:CFG.thr.cape[0], color:css("--lv2"), text:`instabilidade suficiente ${nf(CFG.thr.cape[0])} J/kg` } ] };
+  so.plugins.bands = { list:[ { from:CFG.thr.cape[0], to:CFG.thr.cape[0], color:css("--lv2"), text:`referência: ${nf(CFG.thr.cape[0])} J/kg` } ] };
   const SS = stormStory(tl); so.plugins.combo = { kinds:SS.kinds }; so.layout = { padding:{ top:4 } };
   const EX = stormExtras(tl), exTxt = [];
   if (EX.jet.length) exTxt.push(`<b>Reforço:</b> jato de baixos níveis ${termBtn("jato")} de até ${nf(Math.max(...EX.jet.map(h => h.v.llj)))} km/h vindo do ${dirWord(EX.jet[0].v.lljDir)}, ${EX.hasRisk ? "nas horas de ar instável" : "mas sem ar instável junto"}. Ele traz ar quente e úmido e ${EX.hasRisk ? "pode manter as tempestades por várias horas, inclusive à noite" : "sozinho não forma tempestade"}.`);
@@ -2986,7 +3035,7 @@ function renderStormChart(A, tl){
   charts.storm = new Chart($("#c-storm"), { type:"line", options: so, data:{ labels, datasets:[
     { label:"instabilidade (CAPE)", data:tl.map(h => h.v.cape), spanGaps:true, borderColor:css("--lv2"), backgroundColor:css("--lv2-bg"), fill:true, borderWidth:1.6, pointRadius:0, tension:.25 },
     { label:"cisalhamento", data:tl.map(h => h.v.shear), spanGaps:true, yAxisID:"y2", borderColor:css("--cold"), borderWidth:2, pointRadius:0, tension:.25 },
-    { label:`cisalhamento suficiente ${CFG.thr.shear[0]} m/s`, data:tl.map(() => CFG.thr.shear[0]), yAxisID:"y2", borderColor:css("--cold"), borderDash:[5,4], borderWidth:1.2, pointRadius:0 },
+    { label:`referência: ${CFG.thr.shear[0]} m/s`, data:tl.map(() => CFG.thr.shear[0]), yAxisID:"y2", borderColor:css("--cold"), borderDash:[5,4], borderWidth:1.2, pointRadius:0 },
     { label:"jato de baixos níveis (m/s)", data:tl.map(h => h.v.llj == null ? null : h.v.llj / 3.6), spanGaps:true, yAxisID:"y2", borderColor:"#36d6c3", borderWidth:1.6, borderDash:[2,3], pointRadius:0, tension:.25 } ] } });
   document.querySelectorAll("#dayp [data-src]").forEach(p => p.innerHTML = srcLine(A, "linhas = consenso: o que pelo menos 2 modelos preveem na mesma hora"));
 }
@@ -3025,7 +3074,7 @@ function renderLinks(p){
 /* ====================== raios e avisos ====================== */
 function renderThunder(A, tl){
   const th = $("#band-th"); if (!th) return; th.hidden = BAND.key !== "thunder";
-  const H = tl.filter(h => h.i >= A.i0).map(h => ({ t:h.t, who:h.per.filter(p => p.lv.thunder).map(p => p.name) })), hits = H.filter(h => h.who.length >= 2);
+  const H = tl.filter(h => h.i >= A.i0).map(h => ({ t:h.t, who:h.per.filter(p => p.thN).map(p => p.name) })), hits = H.filter(h => h.who.length >= 2);
   let txt;
   if (hits.length){ const a = hits[0], b = hits[hits.length - 1], who = [...new Set(hits.flatMap(h => h.who))], mx = Math.max(...hits.map(h => h.who.length));
     txt = `<b>Trovoada prevista das ${hourOf(a.t)} às ${hourOf(b.t)}.</b> Até ${mx} de ${A.ok.length} modelos concordam (${joinPt(who)}). Em trovoadas, procure abrigo em construção fechada ao ouvir o primeiro trovão e espere 30 minutos depois do último.`; }

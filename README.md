@@ -25,9 +25,11 @@ Pelo atalho, o painel abre em tela cheia, como um app.
 
 O nível do topo da faixa é o **aviso oficial do INMET**. Abaixo dele, o painel compara **5 modelos globais**: ECMWF, GFS, ICON, GEM e UKMO, com a mesma regra em toda a página.
 
-- **Riscos** (vento, chuva, tempestade, queda de pressão): o valor é o maior que **pelo menos 2 modelos** atingem **na mesma hora**. Um modelo sozinho, exagerando para cima ou para baixo, não muda o número nem o nível.
+- **Riscos** (vento, chuva, tempestade, queda de pressão): o valor é o maior que **pelo menos 2 modelos** atingem **na mesma hora** (chuva acumulada, raios e tempestade severa têm regra própria, descrita abaixo). Um modelo sozinho, exagerando para cima ou para baixo, não muda o número nem o nível.
 - **Condições gerais** (temperatura, pressão, Comparar dias): o valor é a **mediana** dos modelos, tirando o modelo que destoar muito dos outros.
-- **Tempestade:** energia (CAPE) e vento em altura (cisalhamento) vêm sempre do mesmo modelo e da mesma hora. Só há risco quando os dois aparecem juntos.
+- **Tempestade severa:** usa um índice, a raiz de (2 × instabilidade CAPE) multiplicada pelo vento em altura, e só conta quando o modelo também forma pancada (chuva convectiva) ou trovoada perto daquela hora. Vale quando pelo menos 2 modelos concordam com até 3 horas de diferença. Quando o ambiente é favorável mas os modelos não formam pancadas, aparece só uma nota no dia, sem nível de risco. Os limites (700, 1.000 e 1.500) foram escolhidos em dezembro de 2026 comparando as previsões arquivadas de 7 temporais na Serra Gaúcha e de um ano em Caxias do Sul: a regra antiga (instabilidade de 1.000 J/kg e vento em altura de 15 m/s juntos) deixava passar os temporais com pouca instabilidade e muito vento em altura, comuns no Sul. São só 7 casos: é um ajuste inicial, não uma validação.
+- **Raios e trovoada:** o Open-Meteo não traz previsão de raios para o Brasil; o que existe é um código de "trovoada" que ele calcula a partir de chuva, nuvens e instabilidade, com receita diferente em cada modelo. Por isso conta quando 2 modelos indicam trovoada com até 3 horas de diferença, e o ícone do dia segue a mesma regra.
+- **Chuva acumulada:** o acordo é sobre a quantidade (2 modelos com o mesmo acumulado em 24 horas seguidas, em períodos que se cruzam), e o risco cobre as horas em que algum desses modelos tem chuva, do começo ao fim do episódio. Antes, o risco usava a soma das 24 horas anteriores e continuava aparecendo depois de a chuva parar.
 - **Chance de chuva** (o número azul embaixo do ícone de cada dia): vem dos **cenários**, versões da mesma previsão rodadas com pequenas diferenças no ponto de partida. São 31 do GFS (NOAA) e 64 do **WeatherNext 2**, o modelo de inteligência artificial do Google DeepMind. Para cada um, conta-se a fração de cenários com pelo menos 1 mm no dia; a chance é a média dos dois, **com o mesmo peso** (o Google tem mais cenários, mas isso não o torna mais certo). Ao abrir um dia, as abas Temperatura e Chuva mostram cada fonte, por exemplo "60% de chance de chuva (1 mm ou mais no dia) · GFS 50% (chuva em 15 de 31 cenários) · Google 60% (chuva em 37 de 64 cenários)". Tudo é arredondado de 10 em 10, para a média conferir de cabeça e para não sugerir uma precisão que o dado não tem. **A chance mede a confiança; quando e quanto chove fica no hora a hora dos 5 modelos.** Os dois podem parecer discordar (por exemplo, 3 modelos com chuva à tarde e chance de 30%): os modelos mostram como seria a chuva, os cenários dizem que ela talvez nem venha. Os 5 modelos continuam hora a hora no dia aberto; só entram na chance se os cenários não vierem. Os cenários do Google carregam depois do resto da página e têm dados de 6 em 6 horas; eles entram só na chance, não nos níveis de risco. As porcentagens são um indicador, não uma probabilidade exata: os cenários costumam ficar parecidos entre si mais do que deveriam.
 - **Modelo que destoa:** nos medidores, cada modelo é um ponto. O que se afasta muito dos outros aparece em rosa e fica fora da conta.
 
@@ -49,8 +51,8 @@ Níveis: **sem risco**, **atenção**, **alerta** e **severo**.
 | Chuva em 1 hora (mm) | 20 | 30 | 60 |
 | Chuva em 24 horas (mm) | 30 | 50 | 100 |
 | Queda de pressão em 24 horas (hPa), com a pressão em 1.012 hPa ou menos | 8 | 12 | 18 |
-| Tempestade (instabilidade CAPE J/kg + vento em altura m/s) | 1.000 + 15 | 1.500 + 20 | 2.500 + 25 |
-| Trovoada prevista (2 ou mais modelos na mesma hora) | sim | — | — |
+| Tempestade severa (índice: raiz de 2 × CAPE, vezes vento em altura, com pancadas previstas) | 700 | 1.000 | 1.500 |
+| Trovoada prevista (2 ou mais modelos com até 3 horas de diferença) | sim | — | — |
 
 Vento e chuva seguem os mesmos degraus dos avisos do INMET (amarelo = perigo potencial, laranja = perigo, vermelho = grande perigo). Para 24 horas, o INMET fala em "até 50 mm" no amarelo; aqui a atenção começa em 30 mm. A queda de pressão só vira risco quando a pressão já está abaixo do normal (1.012 hPa ou menos): uma queda a partir de pressão alta, como a de um anticiclone indo embora, é só mudança de tempo. Os limites podem ser editados no bloco `CFG`, no início do `<script>` do `index.html`.
 
@@ -132,6 +134,12 @@ Bibliotecas carregadas de CDN: [three.js](https://threejs.org) (cenas 3D), [Char
 - Ambiente favorável a tornado não quer dizer que haverá tornado. Serve como sinal para ficar de olho.
 - Dias passados mostram o que os modelos simularam, não o que foi medido.
 - **Não substitui a Defesa Civil nem o INMET.**
+- **Raios:** não há previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código calculado pelo Open-Meteo, diferente em cada modelo; a hora exata erra com frequência.
+- **Tempestade severa:** limites ajustados com apenas 7 temporais da Serra Gaúcha. Indica dias favoráveis, não onde nem quando a tempestade passa.
+- **Inteligência artificial (AIGFS e WeatherNext 2):** dados de 6 em 6 horas. A chuva do AIGFS é desenhada em blocos de 6 horas, porque só o total do período é conhecido; a temperatura mínima da linha IA aparece com "≈", porque não há amostra na hora mais fria. Nenhum dos dois entra nos níveis de risco.
+- **Antecedência:** do quarto dia em diante, a previsão é tendência.
+
+A página mostra esses limites no rodapé, em "Limites deste painel: onde ele costuma errar".
 
 ## Créditos
 
