@@ -557,6 +557,19 @@ header{display:grid;gap:12px}
 .wv-next{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:12px;font-size:.84rem;color:#c9d8e4}.wv-next b{font-family:var(--f-mono);color:#fff}.wv-nt{color:#8ea4b6}
 .wv-note{max-width:520px;margin:12px 0 0;font-size:.72rem;color:#8ea4b6;line-height:1.45}
 .wind-open{margin-top:8px;grid-column:1 / -1;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}.wind-open svg{flex:none}.wind-open span{display:flex;flex-direction:column;line-height:1.2}.wind-open small{font-size:.72rem;opacity:.75;font-weight:500}
+/* confiança da previsão */
+.conf{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line,#22303d);border-radius:12px;background:rgb(255 255 255 / .025)}
+.conf[hidden]{display:none}
+.cf-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.cf-h b{font-size:.95rem}
+.cf-v{font:700 .78rem var(--f-body);padding:3px 10px;border-radius:99px;background:#243240;color:#cfe0ee}
+.cf-v[data-v=estavel]{background:#1f4d44;color:#bff5ea}.cf-v[data-v=sobe]{background:#5a2a14;color:#ffc6a1}.cf-v[data-v=desce]{background:#1d3a55;color:#bfe0ff}.cf-v[data-v=oscila],.cf-v[data-v=novo]{background:#4d3f12;color:#ffe08a}
+.cf-run b{font-weight:700}
+.cf-t{margin:6px 0 0;font-size:.86rem;color:#d3e0ea}
+.cf-runs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cf-run{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#0b141c;border:1px solid var(--line,#22303d);font-size:.78rem;color:#dfe9f2}
+.cf-run small{color:var(--muted,#8ea4b6);font-size:.72rem}.cf-run i{width:9px;height:9px;border-radius:50%;background:#3a4a58}
+.cf-run i[data-lv="1"]{background:var(--lv1)}.cf-run i[data-lv="2"]{background:var(--lv2)}.cf-run i[data-lv="3"]{background:var(--lv3)}
+.cf-l{margin:8px 0 0;padding-left:18px;font-size:.82rem;color:#c9d8e4;display:grid;gap:3px}
 /* realidade aumentada */
 .dz-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:flex-end}
 .ar-btn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
@@ -920,6 +933,7 @@ footer .limits{max-width:80ch}footer .limits summary{cursor:pointer;color:var(--
     <div class="rk-tabs" id="rtabs" role="tablist" aria-label="O que ver neste dia"></div>
     <div class="rk-dark">
       <div class="b-facts" id="band-facts"></div>
+      <div class="conf" id="conf" hidden></div>
       <div class="b-mx" id="band-src"></div>
     </div>
     <div class="rk-grid">
@@ -1495,7 +1509,7 @@ function analyzeEnsemble(ens, A){
   if (pk.length){ const dates = [...new Set(times.map(t => t.slice(0, 10)))];
     for (const d of dates){ const ix = times.map((t, i) => t.startsWith(d) ? i : -1).filter(i => i >= 0);
       const sums = pk.map(k => { let s = 0, n = 0; ix.forEach(i => { if (h[k][i] != null){ s += h[k][i]; n++; } }); return n >= 20 ? s : null; }).filter(v => v != null);
-      if (sums.length){ dayP[d] = sums.filter(v => v >= 1).length / sums.length; dayN[d] = [sums.filter(v => v >= 1).length, sums.length]; }
+      if (sums.length){ dayP[d] = sums.filter(v => v >= 1).length / sums.length; dayN[d] = [sums.filter(v => v >= 1).length, sums.length, sums.filter(v => v >= 30).length, sums.filter(v => v >= 50).length]; }
       hourP[d] = ix.map(i => { const v = pk.map(k => h[k][i]).filter(x => x != null); return v.length ? v.filter(x => x >= 0.2).length / v.length : null; }); } }
   return { pctGust: hit(gk, (a,i) => (a[i] ?? 0) >= CFG.ensProb.gust), pctRain: hit(pk, (a,i) => (rolling(a, i, 24) ?? 0) >= CFG.ensProb.rain24), n: Math.max(gk.length, pk.length), dayP, hourP, dayN };
 }
@@ -1718,7 +1732,7 @@ async function loadWN(){ const k = `${place.lat},${place.lon}`;
     const days = [...new Set(h.time.map(t => t.slice(0, 10)))];
     for (const d of days){ const ix = h.time.map((t, i) => t.startsWith(d) ? i : -1).filter(i => i >= 0);
       const sums = keys.map(x => { let s = 0, n = 0; ix.forEach(i => { if (h[x][i] != null){ s += h[x][i]; n++; } }); return n >= 4 ? s : null; }).filter(v => v != null);
-      if (sums.length >= 10) dayN[d] = [sums.filter(v => v >= 1).length, sums.length]; }
+      if (sums.length >= 10) dayN[d] = [sums.filter(v => v >= 1).length, sums.length, sums.filter(v => v >= 30).length, sums.filter(v => v >= 50).length]; }
     WN.key = k; WN.dayN = dayN; WN.err = false;
   } catch (e){ console.warn(e); WN.key = k; WN.dayN = null; WN.err = true; }
   if (lastA){ renderTen(lastA); renderToday(lastA); if (DAY.d) renderDay(lastA); } }
@@ -2360,10 +2374,11 @@ function renderDay(A){
     facts = fact(`quando${more > 0 ? " · primeiro período" : ""}`, `${when}${more > 0 ? ` <i style="--c:#8ea4b6">+ ${more}</i>` : ""}`) + fact(`duração${more > 0 ? " · total" : ""}`, M.a >= 0 ? `${more > 0 ? tot : M.b - M.a + 1} h` : "—")
       + fact("modelos", `<i style="--c:${flagCol(key, Math.max(1, DL[key] || 0))}">${M.agreeN}</i>/${ok.length} ${termBtn("consenso")}`) + fact(extra[0], extra[1]);
   }
+  if (key === "storm") facts += `<p class="b-why"><b>Como ler:</b> um nível alto não quer dizer que os modelos desenham uma tempestade forte. Quer dizer que pelo menos 2 modelos formam pancadas e que o ambiente (ar instável e vento forte em altura) favorece granizo e vendaval se elas crescerem. Basta uma pancada fraca: nos 12 temporais testados, os modelos costumavam mostrar chuva fraca até nos dias de granizo.</p>`;
   if (key === "gust" && tl.some(h => h.lv.storm)) facts += `<p class="b-why"><i style="--c:var(--lv2)">Há risco de tempestade severa neste dia.</i> As rajadas que descem de uma tempestade costumam passar bastante do que os modelos preveem: nos testes, eles previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h.</p>`;
   // a conta da chance de chuva, em uma linha (abas Temperatura e Chuva)
   if ((key === "temp" || key === "rain") && rainChance(A, d) != null && rainWhy(A, d)) facts += `<p class="b-why"><i style="--c:#4fa8ff">${pct(rainChance(A, d))} de chance de chuva</i> (1 mm ou mais no dia) · ${rainWhy(A, d)}</p>`;
-  $("#band-facts").innerHTML = facts;
+  $("#band-facts").innerHTML = facts; renderConf(A);
   // matriz (ou faixas de temperatura); reserva a maior altura entre as abas para a página não pular
   const srcHTML = k => k === "temp" ? tempModels(A, d) : `${bandMatrix(A, k, tl).html}<p class="b-th" id="band-th" hidden></p>`;
   const el = $("#band-src"); el.style.minHeight = ""; let mx = 0;
@@ -3058,6 +3073,7 @@ function renderLinks(p){
       ["Windy", `https://www.windy.com/${lat}/${lon}?gust,${lat},${lon},9`, "Compara ECMWF, GFS e ICON; troque para chuva, CAPE ou pressão.", true],
       ["Ventusky", `https://www.ventusky.com/?p=${lat};${lon};8&l=gust`, "Animação de vento e chuva muito fácil de ler.", true],
       ["Weather Lab (Google DeepMind)", "https://deepmind.google.com/science/weatherlab", "Previsões experimentais de inteligência artificial em mapa; pede login com conta Google. Não é aviso oficial.", false],
+      ["Google Flood Hub", `https://sites.research.google/floods/l/${lat}/${lon}/9`, "Cheias de rios previstas até 7 dias, por inteligência artificial do Google. Só rios grandes; não cobre enxurrada nem deslizamento. Não é aviso oficial.", true],
       ["earth.nullschool", `https://earth.nullschool.net/#current/wind/surface/level/orthographic=${lon},${lat},2500`, "Código aberto; mostra a circulação de um ciclone com clareza.", true],
     ]],
     ["⛈", "Tempo severo", "Para dias de tempestade, granizo e tornado.", [
@@ -3067,11 +3083,12 @@ function renderLinks(p){
     ["🚨", "Avisos oficiais", "Quem decide alerta, evacuação e abrigo.", [
       ["Defesa Civil", "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil", "Alertas e orientações nacionais; procure também a do seu estado.", false],
       ["INMET · avisos", "https://alertas2.inmet.gov.br/", "Avisos meteorológicos oficiais por município.", false],
+      ["Cemaden", "https://www.gov.br/cemaden/pt-br", "Alertas oficiais de enxurrada, inundação e deslizamento; veja o \"Painel de Alertas Vigentes\" na página inicial.", false],
     ]],
   ];
   const dom = u => new URL(u).hostname.replace(/^www\./, "");
   $("#links").innerHTML = `<div class="lgroups">${groups.map(([ic, t, why, items]) => `<section class="lgroup"><h3><span aria-hidden="true">${ic}</span>${esc(t)}</h3><p>${esc(why)}</p>${
-    items.map(([n, u, d, here]) => `<a class="ltile" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)} ↗</b><span class="dom">${esc(dom(u))}</span><span class="ds">${esc(d)}${here ? ` <span class="here">· abre em ${esc(p.name)}</span>` : ""}</span></a>`).join("")}${
+    items.map(([n, u, d, here]) => `<a class="ltile" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)} ↗</b><span class="dom">${esc(dom(u))}</span><span class="ds">${esc(d)}${here ? ` <span class="here">· abre no lugar escolhido</span>` : ""}</span></a>`).join("")}${
     t === "Avisos oficiais" ? `<div class="lsms">📱 <b>Alerta por SMS:</b> envie seu CEP para <span class="mono">40199</span>. É de graça e vale para todo o Brasil.</div>` : ""}</section>`).join("")}</div>`;
 }
 
@@ -3088,6 +3105,130 @@ function renderThunder(A, tl){
   th.innerHTML = `${txt} <span class="muted">Previsão dos modelos, não detecção: raios caindo agora no <a href="https://www.lightningmaps.org/" target="_blank" rel="noopener">LightningMaps ↗</a>.</span>`;
 }
 // avisos do navegador: funcionam com a página aberta (pode ficar em segundo plano)
+
+/* ====================== confiança da previsão (dias a partir de depois de amanhã) ======================
+   Responde "a previsão para este dia mudou?". Compara o painel de agora com as previsões feitas ontem, há 2 e há 3 dias:
+   o Open-Meteo guarda cada rodada inteira dos modelos (Single Runs API). Usa a rodada das 12 UTC (9:00 em Brasília) de cada dia,
+   que fica pública no fim da tarde: é a que estava no painel à noite. Para cada uma, refaz as contas de tempestade severa,
+   vento e chuva com as mesmas regras do painel. Junto, a chuva forte nos cenários e a faixa da máxima entre os 5 modelos.
+   São 15 pedidos (5 modelos e 3 dias): só são feitos quando alguém abre um dia distante, um de cada vez, e ficam guardados por 3 horas. */
+const PRV = { key:null, at:0, data:null, busy:null, err:false };
+// identificadores tentados para cada modelo, na ordem (o primeiro que o arquivo aceitar)
+const PRV_IDS = [["ECMWF",["ecmwf_ifs","ecmwf_ifs025"]],["GFS",["gfs_seamless","gfs_global","gfs025"]],["ICON",["icon_seamless","icon_global"]],["GEM",["gem_seamless","gem_global"]],["UKMO",["ukmo_seamless","ukmo_global_deterministic_10km"]]];
+const PRV_VARS = ["precipitation","showers","wind_gusts_10m","cape","wind_speed_10m","wind_direction_10m","wind_speed_500hPa","wind_direction_500hPa","weather_code"];
+const PRV_AGO = [1, 2, 3];
+async function loadPrev(){
+  const k = `${place.lat},${place.lon}`;
+  if (PRV.key === k && Date.now() - PRV.at < 3 * 36e5 && (PRV.data || PRV.err)) return;
+  if (PRV.busy?.k === k) return PRV.busy.pr;
+  const pr = (async () => { const runs = {}, why = [], okId = {};
+    for (const ago of PRV_AGO){
+      const day = new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10), run = `${day}T12:00`, H = {}; let time = null;
+      for (const [name, ids] of PRV_IDS){ let got = false;
+        for (const id of okId[name] ? [okId[name]] : ids){
+          for (const vars of [PRV_VARS, PRV_VARS.filter(v => !v.endsWith("hPa"))]){
+            const u = new URL("https://single-runs-api.open-meteo.com/v1/forecast");
+            u.search = new URLSearchParams({ latitude:place.lat, longitude:place.lon, models:id, run, timezone:TZ, forecast_days:10, wind_speed_unit:"kmh", hourly:vars.join(",") });
+            try { const r = await fetch(u), j = await r.json().catch(() => null);
+              if (r.ok && j?.hourly){ time ||= j.hourly.time; const off = time.indexOf(j.hourly.time[0]);
+                for (const [key, arr] of Object.entries(j.hourly)) if (key !== "time"){ const a = new Array(time.length).fill(null); arr.forEach((x, i) => { if (off + i >= 0 && off + i < a.length) a[off + i] = x; }); H[`${key}_${name}`] = a; }
+                okId[name] = id; got = true; break; }
+              why.push(`${name} ${id} rodada ${run} (${vars.length} variáveis): ${r.status} ${j?.reason || ""}`); }
+            catch (e){ why.push(`${name} ${id}: ${e.message}`); } }
+          if (got) break; }
+        if (!got) why.push(`${name}, rodada ${run}: sem dados`); }
+      if (time) runs[ago] = { time, ...H }; }
+    PRV.key = k; PRV.at = Date.now(); PRV.busy = null;
+    if (why.length) console.warn("previsões anteriores, recusas do Open-Meteo:\n" + why.join("\n"));
+    if (!Object.keys(runs).length){ PRV.err = true; PRV.data = null; } else { PRV.err = false; PRV.data = runs; }
+    if (lastA && DAY.d) renderConf(lastA); })();
+  PRV.busy = { k, pr }; return pr;
+}
+// níveis de um dia numa rodada anterior (lead = quantos dias antes de cada hora a rodada foi feita), com as regras do painel
+function prevLevels(d, ago){
+  const H = PRV.data?.[ago]; if (!H) return null;
+  const T = H.time, ix = T.map((t, i) => t.startsWith(d) ? i : -1).filter(i => i >= 0); if (!ix.length) return null;
+  const get = (v, name) => H[`${v}_${name}`] ?? null;
+  const M = PRV_IDS.map(([name]) => { const id = name;
+    const pr = get("precipitation", id); if (!pr || pr.every(x => x == null)) return null;
+    const sh = get("showers", id), cape = get("cape", id), ws = get("wind_speed_10m", id), wd = get("wind_direction_10m", id), us = get("wind_speed_500hPa", id), ud = get("wind_direction_500hPa", id), wc = get("weather_code", id), g = get("wind_gusts_10m", id);
+    const hasSh = !!sh?.some(x => x != null && x > 0), n = T.length;
+    const shear = T.map((_, i) => { if (ws?.[i] == null || us?.[i] == null || wd?.[i] == null || ud?.[i] == null) return null; const r = Math.PI / 180, x = us[i] * Math.sin(ud[i] * r) - ws[i] * Math.sin(wd[i] * r), y = us[i] * Math.cos(ud[i] * r) - ws[i] * Math.cos(wd[i] * r); return Math.hypot(x, y) / 3.6; });
+    const W0 = T.map((_, i) => cape?.[i] == null || shear[i] == null ? null : Math.sqrt(2 * Math.max(0, cape[i])) * shear[i]);
+    const trig = T.map((_, i) => THUNDER.includes(wc?.[i]) || (hasSh ? (sh[i] ?? 0) >= CFG.trig.showers : (pr[i] ?? 0) >= CFG.trig.rain && (cape?.[i] ?? 0) >= CFG.trig.cape));
+    const near = (a, i, k) => { for (let j = Math.max(0, i - k); j <= Math.min(n - 1, i + k); j++) if (a[j]) return true; return false; };
+    const mx = (a, i, k) => { let v = null; for (let j = Math.max(0, i - k); j <= Math.min(n - 1, i + k); j++) if (a[j] != null && (v == null || a[j] > v)) v = a[j]; return v; };
+    const r24 = T.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 23); j <= i; j++) if (pr[j] != null){ s += pr[j]; c++; } return c ? s : null; });
+    const ep = T.map((_, i) => { let v = null; for (let j = i; j < Math.min(n, i + 24); j++) if (r24[j] != null && (v == null || r24[j] > v)) v = r24[j]; return v; });
+    return { hasW:W0.some(x => x != null), storm:T.map((_, i) => near(trig, i, 1) ? mx(W0, i, 3) ?? 0 : 0), gust:g || [], pr, ep, wet:pr.map(p => (p ?? 0) >= 0.5) }; }).filter(Boolean);
+  if (M.length < 2) return null;
+  let W = 0, G = 0, R1 = 0, R24 = 0;
+  for (const i of ix){ W = Math.max(W, cons(M.map(m => m.storm[i])) ?? 0); G = Math.max(G, cons(M.map(m => m.gust[i])) ?? 0); R1 = Math.max(R1, cons(M.map(m => m.pr[i])) ?? 0);
+    if (M.some(m => m.wet[i] && (m.ep[i] ?? 0) >= CFG.thr.rain24[0])) R24 = Math.max(R24, cons(M.map(m => m.ep[i])) ?? 0); }
+  // se as rodadas anteriores não trouxerem vento em altura, tempestade severa fica de fora da comparação (null), em vez de parecer "sem risco"
+  return { val:{ storm:W, gust:G, rain:R24 || R1, rainH:!R24 }, storm:M.filter(m => m.hasW).length >= 2 ? lvOf(W, CFG.thr.storm) : null, gust:lvOf(G, CFG.thr.gust), rain:Math.max(lvOf(R1, CFG.thr.rain1), lvOf(R24, CFG.thr.rain24)), n:M.length };
+}
+const CONF_K = [["storm","tempestade severa"],["gust","vento"],["rain","chuva"]];
+function renderConf(A){
+  const box = $("#conf"), d = DAY.d, today = nowKey().slice(0, 10);
+  const ahead = d ? Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5) : 0;
+  if (!d || ahead < 2){ box.hidden = true; return; }
+  box.hidden = false;
+  // agora: o nível e o número por trás de cada risco
+  const tl = dayTL(A, d), nowL = Object.fromEntries(CONF_K.map(([k]) => [k, Math.max(0, ...tl.map(h => h.lv[k] ?? 0))]));
+  const mx = f => tl.reduce((a, h) => { const x = f(h); return x != null && (a == null || x > a) ? x : a; }, null);
+  const r24now = mx(h => h.lv.rain ? h.v.rainEp : null);
+  nowL.val = { storm:mx(h => h.lv.storm ? h.v.wms : null), gust:mx(h => h.v.gust), rain:r24now ?? mx(h => h.v.rain1), rainH:r24now == null };
+  let noStorm = false;   // vira true se as rodadas anteriores não permitirem comparar tempestade severa
+  const keys = () => CONF_K.filter(([k]) => !(noStorm && k === "storm"));
+  const lvTop = L => Math.max(0, ...keys().map(([k]) => L[k] ?? 0));
+  const topK = L => keys().filter(([k]) => (L[k] ?? 0) === lvTop(L));
+  // o número por trás: índice de tempestade, rajada em km/h ou chuva em mm
+  const num = (L, k) => { const v = L.val?.[k]; if (v == null || !v) return "";
+    return k === "storm" ? `índice ${nf(v)}` : k === "gust" ? `${nf(v)} km/h` : `${nf(v)} mm${L.val.rainH ? " em 1 hora" : " em 24 horas"}`; };
+  const what = L => lvTop(L) ? `<b>${LEVEL_NAMES[lvTop(L)].toLowerCase()}</b> · ${topK(L).map(([k, n]) => `${n}${num(L, k) ? ` (${num(L, k)})` : ""}`).join(" e ")}` : "sem risco";
+  // rodadas anteriores
+  const leads = PRV_AGO, runs = [];
+  if (PRV.key === `${place.lat},${place.lon}` && PRV.data) for (const ago of PRV_AGO.slice().reverse()){ const L = prevLevels(d, ago); if (L) runs.push({ ago, L }); }
+  noStorm = runs.length > 0 && runs.some(r => r.L.storm == null);
+  const pend = !PRV.data && !PRV.err && leads.length;
+  if (pend) loadPrev();
+  const chip = (lbl, L) => `<span class="cf-run"><small>${lbl}</small><i data-lv="${lvTop(L)}"></i>${what(L)}</span>`;
+  const agoTxt = a => a === 1 ? "ontem" : `há ${a} dias`;
+  const chipLbl = a => `feita ${agoTxt(a)}`;
+  // veredito: a direção conta (severo para alerta é uma queda, não "o mesmo risco")
+  const cur = lvTop(nowL), prevLv = runs.map(r => lvTop(r.L)), LN = l => LEVEL_NAMES[l].toLowerCase();
+  let v, vTxt;
+  if (!runs.length){ v = "na"; vTxt = pend ? "Buscando as rodadas anteriores…" : "Não consegui buscar as rodadas anteriores agora."; }
+  else {
+    const last = prevLv[prevLv.length - 1], lastR = runs[runs.length - 1];
+    let same = 0; for (let k = prevLv.length - 1; k >= 0 && prevLv[k] === cur; k--) same++;
+    if (!cur && prevLv.every(x => !x)){ v = "estavel"; vTxt = `Nenhuma previsão mostrou risco para este dia (${runs.length + 1} comparadas: a de agora e as feitas nos ${runs.length} dias anteriores).`; }
+    else if (cur && prevLv.every(x => !x)){ v = "novo"; vTxt = `O risco apareceu só na previsão de agora (${LN(cur)}): pode sumir ou crescer nas próximas rodadas.`; }
+    else if (cur < last){ v = "desce"; vTxt = `A previsão feita ${agoTxt(lastR.ago)} dava ${LN(last)} para este dia; a de agora dá ${LN(cur)}.`; }
+    else if (cur > last){ v = "sobe"; vTxt = `A previsão feita ${agoTxt(lastR.ago)} dava ${LN(last)} para este dia; a de agora dá ${LN(cur)}.`; }
+    else if (same === prevLv.length){ v = "estavel"; vTxt = `${cap1(LN(cur))} em todas as ${runs.length + 1} previsões comparadas (a de agora e as feitas nos ${runs.length} dias anteriores).`; }
+    else if (same >= 2){ v = "estavel"; vTxt = `${cap1(LN(cur))} desde a previsão feita ${agoTxt(runs[runs.length - same].ago)}; antes era ${LN(prevLv[prevLv.length - same - 1])}.`; }
+    else { v = "oscila"; vTxt = `O nível muda de uma previsão para outra; agora é ${LN(cur)}, igual ao da previsão feita ${agoTxt(lastR.ago)}.`; }
+  }
+  // etiquetas comparam a previsão de agora com a de ontem; evitam "subindo/baixando", que soa como o tempo mudando
+  const VN = { estavel:cur ? "Previsão mantida" : "Sem risco em nenhuma previsão", sobe:"Previsão revisada para cima", novo:"Risco novo na previsão", desce:"Previsão revisada para baixo", oscila:"Previsão muda a cada rodada", na:"Sem comparação" };
+  // cenários: chuva forte
+  const g = lastE?.dayN?.[d], w = wnDay(d), sc = [g && ["GFS", g], w && ["Google", w]].filter(Boolean).filter(([, x]) => x.length > 2);
+  const heavy = sc.length ? sc.map(([n, x]) => `${n} ${x[2]} de ${x[1]}${x[3] ? ` (50 mm ou mais em ${x[3]})` : ""}`).join(" · ") : null;
+  // faixa da máxima entre os modelos
+  const mxs = A.ok.map(m => m.daily[d]?.tmax).filter(x => x != null), lo = Math.min(...mxs), hi = Math.max(...mxs);
+  box.innerHTML = `<div class="cf-h"><b>Confiança da previsão</b><span class="cf-v" data-v="${v}">${VN[v]}</span></div>
+    <p class="cf-t">${vTxt}</p>
+    ${runs.length && (cur || prevLv.some(x => x)) ? `<div class="cf-runs">${runs.map(r => chip(chipLbl(r.ago), r.L)).join("")}${chip("feita agora", nowL)}</div>` : ""}
+    <ul class="cf-l">
+      ${heavy ? `<li><b>Chuva forte nos cenários</b> (30 mm ou mais no dia): ${heavy}</li>` : ""}
+      ${mxs.length >= 2 ? `<li><b>Máxima entre os 5 modelos:</b> de ${nf(lo)}° a ${nf(hi)}°${hi - lo <= 3 ? ", próximos entre si" : ", ainda pode mudar"}</li>` : ""}
+      ${!noStorm && (nowL.storm || runs.some(r => r.L.storm)) ? `<li>Tempestade severa é um cálculo deste painel a partir dos modelos (instabilidade e vento em altura, com pancadas previstas), feito do mesmo jeito em todas as rodadas.</li>` : ""}
+      ${noStorm ? `<li>As rodadas anteriores não trazem o vento em altura: a comparação acima vale só para vento e chuva. Tempestade severa agora: ${LEVEL_NAMES[nowL.storm].toLowerCase()}.</li>` : ""}
+      ${ahead >= 4 ? `<li>A ${ahead} dias, os horários e as quantidades ainda mudam bastante: use para saber se vale se preparar, não para a hora exata.</li>` : ""}
+    </ul>`;
+}
 /* ====================== espiral do clima: todos os dias desde 1940 ====================== */
 // Cada volta da espiral é um ano (1940 embaixo); cada ladrilho é um dia. A cor e o relevo mostram a temperatura média
 // (média da máxima e da mínima), a diferença para o normal de 1991 a 2020 ou a chuva. Tudo vem do histórico ERA5 que
