@@ -643,6 +643,8 @@ header{display:grid;gap:12px}
 .rtag:hover{background:color-mix(in srgb,var(--c) 22%,transparent)}
 .rtag b{font-weight:600} .rtag em{font-style:normal;color:var(--muted)} .rtag>span{font-family:var(--f-mono);font-size:.76rem}
 .rtag.far{border-style:dashed;opacity:.85}
+.rtag.ec{border:1.5px dotted var(--c);background:transparent}
+.rtag.ec b{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em}
 .rtag.demo{cursor:default;padding:1px 8px 1px 6px;font-size:.74rem;vertical-align:middle}
 .trow[data-d].hasr::after{top:26px}
 @media (max-width:560px){.rnext{grid-template-columns:1fr}.rn-go{display:none}.rtag{font-size:.76rem;padding:2px 8px 2px 6px}}
@@ -1052,7 +1054,7 @@ footer .limits{max-width:80ch}footer .limits summary{cursor:pointer;color:var(--
     <ul>
       <li><b>Pancadas isoladas e relevo.</b> Cada modelo enxerga o mundo em quadrados de 9 a 25 km. Uma pancada de verão que cai num bairro e poupa o vizinho, ou o efeito de um vale ou de uma encosta, ficam abaixo disso. Por isso a chuva aparece também como chance: use o radar e o satélite dos atalhos para ver o que está acontecendo agora.</li>
       <li><b>Raios.</b> Não existe previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código que o Open-Meteo calcula a partir de chuva, nuvens e instabilidade, diferente em cada modelo. Serve para saber se o dia tem cara de trovoada; a hora exata erra com frequência.</li>
-      <li><b>Tempestade severa.</b> Os limites foram ajustados com apenas 12 temporais, da Serra Gaúcha e de Porto Alegre. O painel indica dias favoráveis a granizo e vendaval, não onde nem quando a tempestade vai passar. Um granizo de madrugada, muito localizado, passou sem nenhum aviso nos testes.</li>
+      <li><b>Tempestade severa.</b> Os limites foram ajustados com 12 temporais da Serra Gaúcha e de Porto Alegre e conferidos com mais 4 em Chapecó; fora do Sul, não foram testados. O painel indica dias favoráveis a granizo e vendaval, não onde nem quando a tempestade vai passar. Um granizo de madrugada, muito localizado, passou sem nenhum aviso nos testes.</li>
       <li><b>Vento em tempestades.</b> Os modelos não enxergam a rajada que desce de uma tempestade. Nos testes, previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h. Em dia de tempestade severa, conte com vento bem mais forte que o número mostrado.</li>
       <li><b>Inteligência artificial.</b> O AIGFS e o WeatherNext 2 informam o tempo de 6 em 6 horas. A chuva vem como total de cada período (sem a hora exata) e a temperatura mínima é aproximada. Eles não entram nos níveis de risco.</li>
       <li><b>Antecedência.</b> Do quarto dia em diante a previsão é tendência: os horários e as quantidades mudam de uma rodada para outra.</li>
@@ -1953,7 +1955,8 @@ function renderTen(A){
     const viz = `<span class="tv-l" style="color:var(--tmin)">${nf(x.tmin)}°</span><span class="tcurve" data-t="${tv.map(t => t == null ? "" : t.toFixed(1)).join(",")}"><span class="tcur" hidden><i></i><b></b><em></em></span>${sunBand}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${line} L100 100 L0 100Z" fill="url(#t-area)"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>${dot(iMin, "mn")}${dot(iMax, "mx")}${nowDot}</span><span class="tv-r" style="color:var(--tmax);font-weight:600">${nf(x.tmax)}°</span>`;
     // embaixo do nome: um ponto por risco com acordo no dia e a chuva do dia
     const RK = dayRisks(A, x.d);
-    const chips = RK.length ? `<span class="rchips">${RK.map(e => `<span class="rtag${e.far ? " far" : ""}" role="button" tabindex="0" data-k="${e.k}" style="--c:${flagCol(e.k, Math.max(1, e.lv))}" title="${esc(cap1(peakTxt(e.k, e.hs)))}${e.far ? " · depois de 3 dias, vale como tendência" : ""}"><i></i><b>${DNAME[e.k]}</b>${e.k === "thunder" || e.k === "fog" ? "" : `<em>${LEVEL_NAMES[e.lv].toLowerCase()}</em>`}<span>${hrSpan(e.a, e.b)}${e.more ? ` e mais ${e.more} ${e.more === 1 ? "período" : "períodos"}` : ""}</span></span>`).join("")}</span>` : "";
+    const EC = ecSignal(A, x.d), ecTag = EC ? `<span class="rtag ec" role="button" tabindex="0" data-k="${EC.k}" style="--c:var(--lv3)" title="${esc(ecTitle(EC))}"><i></i><b>ECMWF</b><em>severo</em><span>${DNAME[EC.k].toLowerCase()}</span></span>` : "";
+    const chips = RK.length || EC ? `<span class="rchips">${RK.map(e => `<span class="rtag${e.far ? " far" : ""}" role="button" tabindex="0" data-k="${e.k}" style="--c:${flagCol(e.k, Math.max(1, e.lv))}" title="${esc(cap1(peakTxt(e.k, e.hs)))}${e.far ? " · depois de 3 dias, vale como tendência" : ""}"><i></i><b>${DNAME[e.k]}</b>${e.k === "thunder" || e.k === "fog" ? "" : `<em>${LEVEL_NAMES[e.lv].toLowerCase()}</em>`}<span>${hrSpan(e.a, e.b)}${e.more ? ` e mais ${e.more} ${e.more === 1 ? "período" : "períodos"}` : ""}</span></span>`).join("")}${ecTag}</span>` : "";
     const mm = (x.rain ?? 0) >= 1 ? `<b class="fmm" title="chuva prevista no dia (mediana dos modelos)">${nf(x.rain, x.rain < 10 ? 1 : 0)} mm</b>` : "";
     const open = DAY.d === x.d;
     return `<div class="trow${x.d === today ? " today" : ""}${open ? " open" : ""}${chips ? " hasr" : ""}" data-d="${x.d}" role="button" tabindex="0" aria-expanded="${open}"><span class="td"><span class="tdn">${esc(name(x.d))}</span>${mm ? `<span class="flags">${mm}</span>` : ""}</span>${icon}${viz}${chips}</div>`;
@@ -1967,7 +1970,7 @@ function renderTen(A){
   $("#ten-foot").innerHTML = `<div class="tscale"><span>cor = temperatura</span><span class="tsb"><i style="background:${tempGrad(0, 35)}"></i><span class="ts-n"><b>0°</b><b>7°</b><b>14°</b><b>21°</b><b>28°</b><b>35°</b></span></span><span class="ts-k"><b class="mn"></b> mínima <b class="mx"></b> máxima${A.cur.temp != null ? ' <b class="now"></b> agora' : ""}</span></div>
     <p class="ten-key"><b class="pp">azul embaixo do ícone</b> = chance de chover pelo menos 1 mm no dia${(() => { const g = lastE?.dayN && Object.keys(lastE.dayN).length, w = WN.key === `${place.lat},${place.lon}` && WN.dayN && Object.keys(WN.dayN).length;
       const gn = g ? Object.values(lastE.dayN)[0][1] : 0, wn = w ? Object.values(WN.dayN)[0][1] : 0;
-      return g && w ? `, mede a confiança: média de duas fontes com o mesmo peso, o GFS (${gn} cenários) e o WeatherNext 2, do Google (${wn} cenários). Cenário é a mesma previsão rodada de novo com pequenas diferenças no ponto de partida; a fonte com mais cenários não pesa mais. Abra o dia para ver cada fonte. Quando e quanto chove fica no hora a hora dos 5 modelos` : g ? ` (${gn} cenários do GFS)` : w ? ` (${wn} cenários do WeatherNext 2, do Google)` : " (5 modelos)"; })()} · <b class="fmm">mm</b> = chuva prevista no dia · <span class="rtag demo" style="--c:var(--lv2)"><i></i><b>etiqueta</b></span> = risco previsto por 2 ou mais modelos naquele dia, com o horário (<span class="akey fen"><span><i style="background:var(--lv1)"></i>atenção</span><span><i style="background:var(--lv2)"></i>alerta</span><span><i style="background:var(--lv3)"></i>severo</span><span><i style="background:#b18cff"></i>trovoada</span><span><i style="background:#a9c6d8"></i>nevoeiro</span></span>); tracejada = depois de 3 dias, vale como tendência · <span class="fsun"></span> faixa amarela na curva = janela de sol ${termBtn("janelasol")}</p>`;
+      return g && w ? `, mede a confiança: média de duas fontes com o mesmo peso, o GFS (${gn} cenários) e o WeatherNext 2, do Google (${wn} cenários). Cenário é a mesma previsão rodada de novo com pequenas diferenças no ponto de partida; a fonte com mais cenários não pesa mais. Abra o dia para ver cada fonte. Quando e quanto chove fica no hora a hora dos 5 modelos` : g ? ` (${gn} cenários do GFS)` : w ? ` (${wn} cenários do WeatherNext 2, do Google)` : " (5 modelos)"; })()} · <b class="fmm">mm</b> = chuva prevista no dia · <span class="rtag demo" style="--c:var(--lv2)"><i></i><b>etiqueta</b></span> = risco previsto por 2 ou mais modelos naquele dia, com o horário (<span class="akey fen"><span><i style="background:var(--lv1)"></i>atenção</span><span><i style="background:var(--lv2)"></i>alerta</span><span><i style="background:var(--lv3)"></i>severo</span><span><i style="background:#b18cff"></i>trovoada</span><span><i style="background:#a9c6d8"></i>nevoeiro</span></span>); tracejada = depois de 3 dias, vale como tendência · <span class="rtag ec demo" style="--c:var(--lv3)"><i></i><b>ECMWF</b></span> = só o ECMWF mostra severo; os outros ainda não confirmam · <span class="fsun"></span> faixa amarela na curva = janela de sol ${termBtn("janelasol")}</p>`;
   // cursor da hora: passar o dedo ou o mouse sobre as curvas mostra a mesma hora em todos os dias, com a temperatura de cada um
   { const ten = $("#ten"), curves = [...ten.querySelectorAll(".trow[data-d] .tcurve")], chip = ten.querySelector(".tchip"), Yp = t => 92 - (t - gLo) / gs * 84;
     const hide = () => { chip.hidden = true; curves.forEach(c => c.querySelector(".tcur").hidden = true); };
@@ -2282,6 +2285,15 @@ function dayRisks(A, d){
     out.push({ d, k, lv:Math.max(...tl.map(h => h.lv[k] ?? 0)), a:tl[a], b:tl[b], more:W.length - 1, far, hs:tl.slice(a, b + 1) }); });
   return out.sort((x, y) => x.a.t.localeCompare(y.a.t));
 }
+// sinal antecipado: o ECMWF sozinho mostra severo num dia em que o consenso (2 de 5) ainda não chega a severo.
+// Nos testes (Serra, Porto Alegre e Chapecó, 2026), foi o modelo que mais avisou com 2 e 3 dias de antecedência.
+function ecSignal(A, d){
+  const mi = A.ok.findIndex(m => m.name === "ECMWF"); if (mi < 0) return null;
+  const tl = A.tlAll.filter(h => h.t.startsWith(d) && h.i >= A.i0); if (!tl.length) return null;
+  if (Math.max(...tl.map(h => h.l)) >= 3) return null;
+  for (const k of ["storm", "gust", "rain"]){ const h = tl.find(h => (h.per[mi]?.lv[k] ?? 0) >= 3); if (h) return { d, k, h, far:tl[0].i >= A.i0 + 72 }; }
+  return null; }
+const ecTitle = e => `O ECMWF, sozinho, mostra ${{ storm:"condições para tempestade severa", gust:"vento em nível severo", rain:"chuva em nível severo" }[e.k]} neste dia, a partir das ${hourOf(e.h.t)}. Os outros modelos ainda não confirmam. Nos testes, foi o modelo que mais avisou com 2 e 3 dias de antecedência.`;
 // resumo no alto: o próximo risco, os seguintes em ordem de data e, à parte, os sinais de um modelo só
 function renderRiskList(A){
   const today = A.times[A.i0].slice(0, 10), days = A.days.filter(d => d >= today).slice(0, 10), names = A.ok.map(m => m.name);
@@ -2305,11 +2317,14 @@ function renderRiskList(A){
             : `${ds.length} dias, de ${dl(ds[0])} a ${dl(ds[ds.length - 1])}`;
           return `<span class="rgrp">${dot(e)}<b>${DNAME[e.k].toLowerCase()}</b> ${days}</span>`; }).join("")}</p>` : "");
   } else html = `<p class="rnone">Nenhum risco previsto por 2 ou mais modelos nos próximos 10 dias.</p>`;
+  // sinal antecipado do ECMWF: dias em que ele sozinho mostra severo e o consenso ainda não
+  const ecs = days.map(d => ecSignal(A, d)).filter(Boolean);
+  if (ecs.length) html += `<p class="rsolo rec"><span>sinal antecipado do ECMWF, severo, ainda sem confirmação dos outros modelos:</span> ${ecs.map(e => `<button type="button" class="rlink solo" data-d="${e.d}" data-k="${e.k}" title="${esc(ecTitle(e))}"><i style="--c:var(--lv3)"></i>${DNAME[e.k].toLowerCase()} ${esc(dayPhrase(e.d))}</button>`).join("")}</p>`;
   // sinais isolados: um modelo sozinho prevê e nenhum outro acompanha (não contam como risco)
   const fut = A.tlAll.filter(h => h.i >= A.i0 && days.includes(h.t.slice(0, 10)));
   const solo = RORDER.filter(k => !byK.some(e => e.k === k)).map(k => { const h = fut.find(h => h.per.filter((_, mi) => perOn(h, mi, k)).length === 1); return h ? { k, d:h.t.slice(0, 10), who:names.filter((_, mi) => perOn(h, mi, k)) } : null; }).filter(Boolean);
   if (solo.length) html += `<p class="rsolo"><span>sinais isolados, de um modelo só:</span> ${solo.map(x => `<button type="button" class="rlink solo" data-d="${x.d}" data-k="${x.k}">${DNAME[x.k].toLowerCase()} ${esc(dayPhrase(x.d))} (${esc(joinPt(x.who))})</button>`).join("")}</p>`;
-  html += `<p class="rkey"><span><b>Regra deste painel</b>, não do INMET: só conta como risco quando pelo menos 2 dos 5 modelos concordam. Para vento e chuva forte em 1 hora, na mesma hora; para chuva acumulada, na mesma quantidade em 24 horas; para raios e tempestade severa, com até 3 horas de diferença. Os níveis de vento e chuva usam os limites do INMET, mas não são avisos dele; o aviso oficial fica no topo.</span></p>`;
+  html += `<p class="rkey"><span><b>Regra deste painel</b>, não do INMET: só conta como risco quando pelo menos 2 dos 5 modelos concordam. Para vento e chuva forte em 1 hora, na mesma hora; para chuva acumulada, na mesma quantidade em 24 horas; para raios e tempestade severa, com até 3 horas de diferença. Os níveis de vento e chuva usam os limites do INMET, mas não são avisos dele; o aviso oficial fica no topo. <b>Severo vale para a região, não para a rua:</b> quer dizer que temporais fortes são prováveis por perto, e eles podem cair a algumas dezenas de quilômetros.</span></p>`;
   $("#rlist").innerHTML = html;
   $("#rlist").querySelectorAll("[data-d]").forEach(c => c.onclick = () => openDay(c.dataset.d, c.dataset.k));
   // para escolher o dia que abre sozinho: do mais grave para o mais leve
@@ -2374,6 +2389,7 @@ function renderDay(A){
     facts = fact(`quando${more > 0 ? " · primeiro período" : ""}`, `${when}${more > 0 ? ` <i style="--c:#8ea4b6">+ ${more}</i>` : ""}`) + fact(`duração${more > 0 ? " · total" : ""}`, M.a >= 0 ? `${more > 0 ? tot : M.b - M.a + 1} h` : "—")
       + fact("modelos", `<i style="--c:${flagCol(key, Math.max(1, DL[key] || 0))}">${M.agreeN}</i>/${ok.length} ${termBtn("consenso")}`) + fact(extra[0], extra[1]);
   }
+  { const E = ecSignal(A, d); if (E) facts += `<p class="b-why"><i style="--c:var(--lv3)">Sinal antecipado do ECMWF.</i> ${esc(ecTitle(E))}</p>`; }
   if (key === "storm") facts += `<p class="b-why"><b>Como ler:</b> um nível alto não quer dizer que os modelos desenham uma tempestade forte. Quer dizer que pelo menos 2 modelos formam pancadas e que o ambiente (ar instável e vento forte em altura) favorece granizo e vendaval se elas crescerem. Basta uma pancada fraca: nos 12 temporais testados, os modelos costumavam mostrar chuva fraca até nos dias de granizo.</p>`;
   if (key === "gust" && tl.some(h => h.lv.storm)) facts += `<p class="b-why"><i style="--c:var(--lv2)">Há risco de tempestade severa neste dia.</i> As rajadas que descem de uma tempestade costumam passar bastante do que os modelos preveem: nos testes, eles previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h.</p>`;
   // a conta da chance de chuva, em uma linha (abas Temperatura e Chuva)

@@ -28,6 +28,8 @@ O nível do topo da faixa é o **aviso oficial do INMET**. Abaixo dele, o painel
 - **Riscos** (vento, chuva, tempestade, queda de pressão): o valor é o maior que **pelo menos 2 modelos** atingem **na mesma hora** (chuva acumulada, raios e tempestade severa têm regra própria, descrita abaixo). Um modelo sozinho, exagerando para cima ou para baixo, não muda o número nem o nível.
 - **Condições gerais** (temperatura, pressão, Comparar dias): o valor é a **mediana** dos modelos, tirando o modelo que destoar muito dos outros.
 - **Tempestade severa:** usa um índice, a raiz de (2 × instabilidade CAPE) multiplicada pelo vento em altura, e só conta quando o modelo também forma pancada (chuva convectiva) ou trovoada perto daquela hora. Vale quando pelo menos 2 modelos concordam com até 3 horas de diferença. Quando o ambiente é favorável mas os modelos não formam pancadas, aparece só uma nota no dia, sem nível de risco. Os limites (700, 1.000 e 1.500) foram escolhidos em dezembro de 2026 comparando as previsões arquivadas de 7 temporais na Serra Gaúcha e de um ano em Caxias do Sul: a regra antiga (instabilidade de 1.000 J/kg e vento em altura de 15 m/s juntos) deixava passar os temporais com pouca instabilidade e muito vento em altura, comuns no Sul. Depois os mesmos limites foram conferidos com 5 temporais e um ano em Porto Alegre, e serviram sem ajuste (veja "Como as regras foram testadas"). São só 12 casos: é um ajuste inicial, não uma validação. **Por que basta uma pancada fraca:** em dezembro de 2026 foi testado um gatilho mais exigente (trovoada ou pancada de 1, 2 ou 3 mm em 1 hora para alerta e severo). Ele reduziu poucos dias por ano e fez o painel perder temporais reais, sobretudo de granizo, porque nesses dias os modelos costumavam mostrar chuva fraca. Os dias de severo que ele cortaria em Porto Alegre também foram de tempestade com aviso oficial no estado. Por isso o gatilho continua sendo qualquer pancada ou trovoada.
+- **Sinal antecipado do ECMWF:** quando o ECMWF, sozinho, mostra **severo** (tempestade, vento ou chuva) num dia em que a regra dos 2 modelos ainda não chega a severo, o dia ganha uma etiqueta pontilhada "ECMWF severo", e o resumo de riscos lista esse dia à parte. Não muda o nível do painel. Existe porque, nos testes de dezembro de 2026, o ECMWF foi o modelo que mais avisou com antecedência (veja "Como as regras foram testadas"). É raro: com a rodada feita 2 dias antes, de abril a novembro de 2026, apareceu em 1 dia em Caxias do Sul, 3 em Porto Alegre e 7 em Chapecó.
+- **Severo vale para a região, não para a rua:** quer dizer que temporais fortes são prováveis por perto. Eles podem cair a algumas dezenas de quilômetros do ponto escolhido.
 - **Raios e trovoada:** o Open-Meteo não traz previsão de raios para o Brasil; o que existe é um código de "trovoada" que ele calcula a partir de chuva, nuvens e instabilidade, com receita diferente em cada modelo. Por isso conta quando 2 modelos indicam trovoada com até 3 horas de diferença, e o ícone do dia segue a mesma regra.
 - **Chuva acumulada:** o acordo é sobre a quantidade (2 modelos com o mesmo acumulado em 24 horas seguidas, em períodos que se cruzam), e o risco cobre as horas em que algum desses modelos tem chuva, do começo ao fim do episódio. Antes, o risco usava a soma das 24 horas anteriores e continuava aparecendo depois de a chuva parar.
 - **Confiança da previsão** (dentro de cada dia aberto, de depois de amanhã em diante): compara a previsão feita agora com as feitas ontem, há 2 e há 3 dias para aquele dia: **previsão revisada para cima**, **previsão revisada para baixo**, **previsão mantida**, **risco novo na previsão** ou **previsão muda a cada rodada**. O Open-Meteo guarda cada rodada inteira dos modelos (Single Runs API); o painel busca a rodada das 12 UTC (9:00 em Brasília) de ontem, de há 2 e de há 3 dias, que é a que estava no painel no fim da tarde e à noite, e refaz as contas de tempestade severa, vento e chuva com as mesmas regras. Cada rodada aparece com o nível exato e o número por trás (por exemplo "feita ontem: severo · tempestade severa (índice 3.064) · feita agora: atenção (índice 885)"). Junto, quantos cenários (GFS e WeatherNext 2, do Google) dão chuva forte, 30 mm ou mais no dia, e a faixa da máxima entre os 5 modelos. São 15 pedidos (5 modelos e 3 dias): só são feitos quando alguém abre um dia distante, um de cada vez, e ficam guardados por 3 horas. Se algum pedido for recusado, o motivo aparece no console do navegador.
@@ -76,13 +78,14 @@ A página tem quatro partes, de cima para baixo.
 Um resumo curto, em ordem de data:
 - **Próximo risco:** o que é, o nível, o dia e o horário, o pico (rajada, chuva em 24 horas, instabilidade…) e quantos modelos concordam. Tocar abre o dia.
 - **Nos próximos dias:** cada risco com os dias em que aparece, por exemplo "raios hoje e amanhã" ou "nevoeiro 7 dias, de amanhã a sexta-feira". Tocar no nome de um dia abre aquele dia, na aba daquele risco.
+- **Sinal antecipado do ECMWF:** os dias em que só o ECMWF mostra severo, numa linha própria (descrito acima).
 - **Sinais isolados:** o que só um modelo prevê fica à parte, numa linha discreta, porque não conta como risco.
 
 O detalhe de cada risco fica dentro do seu dia, na lista de 10 dias. Depois de 3 dias, as etiquetas ficam tracejadas: valem como **tendência**, porque os modelos erram mais.
 
 **3. Próximos 10 dias**
 
-Uma linha por dia: ícone, chance de chuva, mínima, curva da temperatura ao longo do dia e máxima. Embaixo da curva, uma faixa amarela marca as horas de sol. Embaixo do nome do dia aparece a chuva prevista. Nos dias com risco, uma segunda linha traz uma etiqueta para cada risco com acordo de 2 ou mais modelos, com o nível e o horário, por exemplo "Chuva · alerta · 16:00 → 23:00". Tocar na etiqueta abre o dia já na aba daquele risco.
+Uma linha por dia: ícone, chance de chuva, mínima, curva da temperatura ao longo do dia e máxima. Embaixo da curva, uma faixa amarela marca as horas de sol. Embaixo do nome do dia aparece a chuva prevista. Nos dias com risco, uma segunda linha traz uma etiqueta para cada risco com acordo de 2 ou mais modelos, com o nível e o horário, por exemplo "Chuva · alerta · 16:00 → 23:00". Tocar na etiqueta abre o dia já na aba daquele risco. Uma etiqueta pontilhada **"ECMWF severo"** marca o sinal antecipado do ECMWF; dentro do dia, uma linha explica o que ele mostra e a partir de que hora.
 
 **Tocar num dia abre o dia ali mesmo**, com uma aba para cada assunto: **temperatura, chuva, vento, tempestade severa, raios e trovoada, queda de pressão e nevoeiro**. De depois de amanhã em diante, o dia aberto também mostra o quadro **Confiança da previsão** (descrito acima). Cada aba mostra, sempre na mesma ordem:
 - quando, por quanto tempo, quantos modelos concordam e um número do dia (chuva total, rajada máxima, menor visibilidade…);
@@ -135,7 +138,7 @@ Em dezembro de 2026, as regras de tempestade severa, vento e chuva foram aplicad
 
 | | Serra Gaúcha | Porto Alegre |
 |---|---|---|
-| Temporais testados | 7 (Vale Real, Flores da Cunha, Caxias do Sul, Canela, Nova Prata, Garibaldi) | 5 (Porto Alegre e Eldorado do Sul) |
+| Temporais testados | 7 (Vale Real, Flores da Cunha, Caxias do Sul, Nova Prata, Garibaldi e outra cidade da Serra Gaúcha) | 5 (Porto Alegre e Eldorado do Sul) |
 | Em alerta ou severo por alguma regra | 7 de 7 | 4 de 5 |
 | Em alerta ou severo só pela regra de tempestade severa | 6 de 7 | 3 de 5 |
 | Dias do ano em alerta ou severo (cidade de referência) | 55 em Caxias do Sul | 37 em Porto Alegre |
@@ -146,6 +149,40 @@ Em dezembro de 2026, as regras de tempestade severa, vento e chuva foram aplicad
 - **Os dias em alerta vêm em blocos:** agrupando os dias seguidos, são cerca de 25 episódios por ano em cada cidade, perto de 2 por mês, num ano de El Niño forte. Vários coincidem com temporais noticiados; não há um registro completo para contar os alarmes falsos.
 - **Ressalvas:** o arquivo guarda a previsão mais recente de cada momento, então o teste é otimista quanto à antecedência; os limites foram escolhidos olhando para parte desses mesmos casos; queda de pressão e nevoeiro não foram testados.
 
+### Qual modelo acerta mais (dezembro de 2026)
+
+Ao teste acima foram somados 4 temporais em **Chapecó**, no oeste catarinense (microexplosão em 19 de abril de 2025, granizo em 25 de maio de 2026, vendaval de 101,9 km/h em 8 de outubro de 2026 e tornado de 4 de novembro de 2026). Cada modelo sozinho e várias formas de juntar os modelos foram comparados. "Acerto" é o temporal aparecer em alerta ou severo. Os dias de alarme contam o ano em Caxias do Sul, Porto Alegre e Chapecó somados.
+
+| | Temporais na véspera (de 16) | Dias de alarme no ano | 3 dias antes (de 12) | 2 dias antes (de 12) | Véspera (de 12) |
+|---|---|---|---|---|---|
+| Só ECMWF | 11 | 151 | 10 | 11 | 9 |
+| Só GFS | 11 | 125 | 8 | 9 | 7 |
+| Só ICON | 9 | 91 | 7 | 8 | 7 |
+| Só GEM | 8 | 154 | 4 | 6 | 5 |
+| Só UKMO | 12 | 185 | 8 | 8 | 9 |
+| **2 de 5 (regra do painel)** | **13** | **163** | **8** | **9** | **8** |
+| 3 de 5 | 7 | 100 | 5 | 8 | 8 |
+| ECMWF e GFS juntos | 5 | 60 | 5 | 9 | 5 |
+| ECMWF sozinho ou 2 de 5 | 14 | 209 | 10 | 11 | 10 |
+
+As colunas de antecedência usam as rodadas guardadas pelo Open-Meteo (Single Runs API, desde abril de 2026), feitas 3 dias antes, 2 dias antes e na véspera, às 12 UTC. Conclusões: a regra dos 2 modelos é a melhor na véspera; com antecedência, o ECMWF se destaca, e por isso ganhou o sinal antecipado em vez de mudar a regra. A diferença é de 2 temporais em 12: aponta uma tendência, não prova.
+
+### O vermelho no passado
+
+Os dias em que a regra do painel ou o ECMWF deram severo (de dezembro de 2025 a novembro de 2026 com a previsão da véspera, e de abril a novembro de 2026 com a rodada feita 2 dias antes) foram conferidos em notícias e boletins da Defesa Civil. Contou como acerto um temporal com estrago na cidade ou em municípios vizinhos, até uns 50 km, no dia ou na noite seguinte.
+
+| | Dias em vermelho | Temporal perto | No dia vizinho | Nada encontrado |
+|---|---|---|---|---|
+| Serra (Caxias do Sul) | 13 | 11 | 1 | 1 |
+| Chapecó | 31 | 18 | 3 | 10 |
+| Porto Alegre | 16 | 6 | 2 | 8 |
+
+De cada 10 dias em vermelho, cerca de 6 tiveram temporal com estrago por perto. Em Porto Alegre, vários dias em vermelho tiveram temporal forte em outra parte do estado, o que mostra que o severo vale para a região. "Nada encontrado" não prova que nada aconteceu: granizo na zona rural muitas vezes não vira notícia.
+
+### Comparação com o aviso do INMET
+
+Nos 16 temporais, o INMET tinha aviso vermelho em 9, laranja em 4, e em 3 não foi encontrado aviso nas notícias (entre eles o granizo de Eldorado do Sul, que nenhum modelo previu). Os 4 temporais em que o painel deu severo na véspera também tinham aviso vermelho do INMET. Não há um arquivo público dos avisos antigos, então não foi possível contar quantas vezes os dois ficaram vermelhos sem temporal.
+
 ## Limites honestos
 
 - Os modelos globais têm resolução de 9 a 25 km. Eles não "veem" uma célula de tempestade isolada nem o efeito exato do relevo. Para o que está acontecendo **agora**, use radar (RainViewer, Windy).
@@ -153,7 +190,7 @@ Em dezembro de 2026, as regras de tempestade severa, vento e chuva foram aplicad
 - Dias passados mostram o que os modelos simularam, não o que foi medido.
 - **Não substitui a Defesa Civil nem o INMET.**
 - **Raios:** não há previsão de raios aberta para o Brasil. "Raios e trovoada" vem de um código calculado pelo Open-Meteo, diferente em cada modelo; a hora exata erra com frequência.
-- **Tempestade severa:** limites ajustados com apenas 12 temporais, da Serra Gaúcha e de Porto Alegre. Indica dias favoráveis, não onde nem quando a tempestade passa.
+- **Tempestade severa:** limites ajustados com 12 temporais da Serra Gaúcha e de Porto Alegre e conferidos com mais 4 em Chapecó. O resultado muda de região para região; fora do Sul, não foi testado. Indica dias favoráveis, não onde nem quando a tempestade passa.
 - **Vento em tempestades:** os modelos não enxergam a rajada que desce de uma tempestade. Nos testes, previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h, e em um ano inteiro o vento nunca chegou ao nível severo (100 km/h), embora rajadas assim tenham ocorrido. Quando há risco de tempestade severa, o painel avisa que as rajadas podem passar bastante do previsto.
 - **Inteligência artificial (AIGFS e WeatherNext 2):** dados de 6 em 6 horas. A chuva do AIGFS é desenhada em blocos de 6 horas, porque só o total do período é conhecido; a temperatura mínima da linha IA aparece com "≈", porque não há amostra na hora mais fria. Nenhum dos dois entra nos níveis de risco.
 - **Antecedência:** do quarto dia em diante, a previsão é tendência.
