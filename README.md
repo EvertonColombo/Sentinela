@@ -71,6 +71,12 @@ A página tem quatro partes, de cima para baixo.
   - **evaporação:** quanto o ar seca o que está molhado, juntando o déficit de vapor e o vento (baixo, moderado ou alto);
   - **conforto:** pelo ponto de orvalho, que não muda ao longo do dia como a umidade (ar seco, agradável, úmido ou abafado).
 - **De onde vem o vento (botão no cartão do vento, marcado "no celular, com a bússola"):** abre uma tela com a frase "O vento vem do sul-sudoeste e vai para o norte-nordeste", a velocidade de agora e as rajadas, e uma rosa dos ventos com uma seta grande e riscos animados indo de "vem daqui" para "vai para lá". No celular, segurando deitado, a rosa gira com a bússola para ficar igual ao chão em volta; quando o topo do celular aponta para onde o vento vem, aparece "Você está de frente para o vento" (no Android, o celular também vibra). Embaixo, a direção e a força nas próximas horas. A bússola aponta para o norte magnético, que no Brasil fica de 13° a 23° a oeste do norte verdadeiro; a diferença é corrigida pelo modelo magnético oficial WMM2025. Sem bússola (computador), a rosa fica parada com o norte para cima. Não usa câmera nem baixa nada.
+- **Sol e lua na sua casa (botão no cartão do sol):** abre em tela cheia uma cúpula 3D com a casa no centro e o céu do lugar escolhido em volta, na hora que você quiser. Quando há superlua ou eclipse nos próximos 50 dias, o cartão do sol avisa.
+  - **Que lado pega sol:** você diz para onde a frente da casa olha (tocando na direção ou, no celular, marcando com a bússola na porta). A página mostra de que horas a que horas o sol bate na frente, nos fundos e nos dois lados, no dia mostrado, e compara com junho e dezembro. No desenho, luz e sombra seguem a posição real do sol.
+  - **Faixa do dia:** arraste para mudar a hora. "Passar o dia" mostra as 24 horas em sequência; "Verão e inverno" desenha os caminhos do sol em 21 de junho e 21 de dezembro. À noite aparecem estrelas de catálogo, a Via Láctea, os planetas visíveis e três constelações (Cruzeiro do Sul, Órion e Escorpião) no lugar certo.
+  - **Achar no céu com a câmera:** no celular, uma seta indica para onde virar até o sol ou a lua aparecer na tela, com o caminho do dia e as horas. Mudando a hora, dá para ver onde eles vão estar. O giroscópio conduz o movimento e a bússola só acerta o norte, devagar, para a imagem não se perder quando o celular passa da vertical ou chega perto de um ímã; vale para iPhone e Android. Se ficar um pouco fora do lugar, arraste a tela para os lados. No computador, arraste para olhar em volta. **Nunca olhe direto para o sol.**
+  - **A lua:** o desenho mostra a fase, a inclinação e a face como aparecem do lugar escolhido, com nascer, pôr e distância.
+  - **Próximos fenômenos vistos daqui:** superluas, eclipses do sol e da lua visíveis no lugar (com a parte coberta e os horários), lua ao lado de Vênus e de Júpiter, começo das estações, sol a pino (entre os trópicos) e quatro chuvas de meteoros. Cada um abre na cúpula, no dia e na hora. Dentro dos 10 dias do painel, aparece também a previsão de nuvens. Superlua, aqui, é a lua cheia que está a pelo menos 90% do caminho entre o ponto mais distante e o mais próximo daquela órbita.
 - **Qualidade do ar:** o índice de agora (escala dos Estados Unidos, de 0 a 500) em palavras e cor, de "boa" a "perigosa", o poluente que mais pesa, e uma faixa com as próximas 24 horas. Vem do CAMS, em quadrados de cerca de 45 km: é previsão de modelo, não medição de estação. Fumaça de queimadas aparece como partículas finas.
 
 **2. Riscos nos próximos 10 dias**
@@ -119,6 +125,7 @@ Ao abrir a página, já vem aberto o dia do risco mais grave das próximas 72 ho
 ## Privacidade
 
 - Não há servidor, conta nem rastreamento. A página só busca previsões no Open-Meteo e nomes de cidades na busca.
+- **Câmera e sensores** (em "Sol e lua na sua casa" e "De onde vem o vento"): são usados só na hora e dentro do aparelho; nenhuma imagem é gravada nem enviada. A direção da frente da casa fica guardada só no navegador.
 - **Meus lugares** ficam guardados apenas no navegador em que você salvou (localStorage). Em outro aparelho ou navegador, salve de novo.
 - **Sem inteligência artificial rodando:** a IA ajudou a escrever o código, mas a página em funcionamento não consulta nenhuma IA. A previsão do AIGFS, que é um modelo de IA, chega pronta pelo Open-Meteo, como a dos outros modelos. Todos os números e textos saem de regras fixas em JavaScript, sempre com o mesmo resultado para os mesmos dados.
 
@@ -130,7 +137,7 @@ Ao abrir a página, já vem aberto o dia do risco mais grave das próximas 72 ho
 | `manifest.webmanifest` | Nome, ícone e cores usados quando o painel é instalado na tela inicial. |
 | `icons/` | Ícones para a aba do navegador, iPhone e Android. |
 
-Bibliotecas carregadas de CDN: [three.js](https://threejs.org) (cenas 3D), [Chart.js](https://www.chartjs.org) (gráficos) e o [model-viewer](https://modelviewer.dev) (realidade aumentada), baixado depois do resto da página. Sem internet para elas, o painel funciona sem essas partes.
+Bibliotecas carregadas de CDN: [three.js](https://threejs.org) (cenas 3D), [Chart.js](https://www.chartjs.org) (gráficos) e o [model-viewer](https://modelviewer.dev) (realidade aumentada), baixado depois do resto da página. As posições do sol, da lua e dos planetas vêm do [Astronomy Engine](https://github.com/cosinekitty/astronomy) (código aberto, licença MIT). As estrelas são do catálogo Hipparcos, na versão do [d3-celestial](https://github.com/ofrohn/d3-celestial), e a imagem da lua é a dos exemplos do three.js. Sem internet para elas, o painel funciona sem essas partes.
 
 ## Como as regras foram testadas
 
@@ -193,6 +200,7 @@ Nos 16 temporais, o INMET tinha aviso vermelho em 9, laranja em 4, e em 3 não f
 - **Tempestade severa:** limites ajustados com 12 temporais da Serra Gaúcha e de Porto Alegre e conferidos com mais 4 em Chapecó. O resultado muda de região para região; fora do Sul, não foi testado. Indica dias favoráveis, não onde nem quando a tempestade passa.
 - **Vento em tempestades:** os modelos não enxergam a rajada que desce de uma tempestade. Nos testes, previam de 46 a 64 km/h em dias com rajadas medidas de 85 a 106 km/h, e em um ano inteiro o vento nunca chegou ao nível severo (100 km/h), embora rajadas assim tenham ocorrido. Quando há risco de tempestade severa, o painel avisa que as rajadas podem passar bastante do previsto.
 - **Inteligência artificial (AIGFS e WeatherNext 2):** dados de 6 em 6 horas. A chuva do AIGFS é desenhada em blocos de 6 horas, porque só o total do período é conhecido; a temperatura mínima da linha IA aparece com "≈", porque não há amostra na hora mais fria. Nenhum dos dois entra nos níveis de risco.
+- **Sol e lua na sua casa:** as posições foram comparadas com as fórmulas da [calculadora solar da NOAA](https://gml.noaa.gov/grad/solcalc/) em 5.856 instantes e 4 cidades: diferença máxima de 0,015 grau. As horas de sol supõem céu aberto e horizonte livre; morros, prédios e árvores em volta não entram na conta. Na câmera, o erro depende da bússola do aparelho, que perto de metais e ímãs pode passar de 10 graus. O rastreamento foi testado com movimentos simulados de iPhone e Android.
 - **Antecedência:** do quarto dia em diante, a previsão é tendência.
 
 A página mostra esses limites no rodapé, em "Limites deste painel: onde ele costuma errar".
