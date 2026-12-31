@@ -23,6 +23,7 @@ async function page(e){
 }
 // bibliotecas: os endereços têm versão fixa, então a cópia guardada serve
 async function lib(r){
-  const c = await caches.open(SHELL), old = await c.match(r); if (old) return old;
+  const c = await caches.open(SHELL), old = await c.match(r);
+  if (old){ if (new URL(r.url).origin === location.origin) fetch(r).then(n => n.ok && c.put(r, n)).catch(() => {}); return old; }   // arquivos do próprio site (rios.js, ícones): usa a cópia e já busca a nova para a próxima vez
   const n = await fetch(r); if (n.ok || n.type === "opaque") c.put(r, n.clone()); return n;
 }
