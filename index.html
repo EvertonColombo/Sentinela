@@ -1565,7 +1565,7 @@ function omBlocked(t){ const now = Date.now(), why = /minut/i.test(t) ? "minuto"
   if (!old || until > old.until) store.set("sentinela.pausa", { until, why }); }
 const omWhen = () => { const p = omPause() || omEco(); return p ? p.why === "minuto" ? "volta em pouco mais de um minuto" : `volta por volta das ${hmAt(p.until)}` : "volta daqui a pouco"; };
 // 4) freio próprio: soma o peso de cada pedido (pela conta do Open-Meteo, mais de 10 variáveis ou de 14 dias vale mais de um) e para antes do limite da fonte.
-// A previsão principal pode ir mais longe que as seções extras, e o histórico desde 1940 é o primeiro a esperar. É uma estimativa, só deste navegador.
+// A previsão principal e os pedidos pequenos (peso 1) podem ir mais longe que as seções extras, e o histórico desde 1940 é o primeiro a esperar. É uma estimativa, só deste navegador.
 const OM_CAP = { base:{ h:4500, d:9000 }, extra:{ h:3000, d:6000 }, heavy:{ h:2200, d:4400 } };
 function omCost(u){ const q = u.searchParams, L = k => (q.get(k) || "").split(",").filter(Boolean).length, v = (L("hourly") + L("daily") + L("current") + L("monthly")) * Math.max(1, L("models")), a = Date.parse(q.get("start_date")), b = Date.parse(q.get("end_date"));
   const days = a && b ? (b - a) / 864e5 + 1 : +(q.get("forecast_days") || 7) + +(q.get("past_days") || 0); return Math.max(1, v / 10, v / 10 * days / 14); }
@@ -1573,7 +1573,7 @@ function omSpent(){ const now = Date.now(), D = Math.floor(now / 864e5), H = Mat
 function omSpend(w){ const g = omSpent(); g.d += w; g.h += w; g.m.push([Date.now(), w]); store.set("sentinela.gasto", g); }
 const omEco = () => OM.eco && OM.eco.until > Date.now() ? OM.eco : null;
 // null = pode pedir; "hora" ou "dia" = espera. As seções mais abaixo também aguardam o minuto virar, se o último minuto foi pesado; o que abre junto com a página não espera, para não travá-la
-async function omBrake(u, w){ const base = u.hostname === "api.open-meteo.com", c = base ? OM_CAP.base : w >= 300 ? OM_CAP.heavy : OM_CAP.extra;
+async function omBrake(u, w){ const base = u.hostname === "api.open-meteo.com", c = base || w <= 1 ? OM_CAP.base : w >= 300 ? OM_CAP.heavy : OM_CAP.extra;
   if (!base && !/^(ensemble|air-quality)-api\./.test(u.hostname)) for (let i = 0; i < 70 && omSpent().m.reduce((t, [, x]) => t + x, 0) >= 450; i++) await new Promise(r => setTimeout(r, 1000));
   const g = omSpent(), why = g.d + w > c.d ? "dia" : g.h + w > c.h ? "hora" : null; if (why) OM.eco = { why, until:why === "dia" ? (g.D + 1) * 864e5 + 5 * MIN : (g.H + 1) * HOUR + MIN }; return why; }
 const omSay = () => !omPause() && omEco() ? `Esta parte está em espera, para não estourar o limite gratuito do Open-Meteo; ela ${omWhen()}.` : `O limite gratuito do Open-Meteo acabou nesta conexão; ele ${omWhen()}.`;
@@ -1668,10 +1668,11 @@ async function loadAI(){ const k = `${place.lat},${place.lon}`;
   catch { AI.key = k; AI.data = null; AI.err = true; }
   if (lastA) renderAI(lastA); }
 // WeatherNext 3, do Google: um pedido só, e apenas quando a pessoa chega nesta parte da página
-async function loadG3(){ const k = `${place.lat},${place.lon}`; if (!AI.seen || AI.gk === k) return; AI.gk = k; AI.g = null;
+async function loadG3(again){ const k = `${place.lat},${place.lon}`; if (!AI.seen || AI.gk === k) return; AI.gk = k; AI.g = null; let why = "A fonte respondeu sem os dados."; if (again && lastA) renderAI(lastA);
   try { const u = new URL("https://ensemble-api.open-meteo.com/v1/ensemble"); u.search = new URLSearchParams({ latitude:place.lat, longitude:place.lon, hourly:"temperature_2m,temperature_2m_p10,temperature_2m_p90,precipitation,wind_speed_10m,wind_speed_10m_p10,wind_speed_10m_p90", models:"google_weathernext3_ensemble_mean", timezone:TZ, forecast_days:10, wind_speed_unit:"kmh" });
-    const r = await omFetch(u, T_SLOW), j = r.ok ? await r.json() : null; if (AI.gk !== k) return; AI.g = j?.hourly?.temperature_2m?.some(v => v != null) ? j : null; if (!AI.g) AI.gk = "x" + k; } catch { if (AI.gk === k) AI.gk = "x" + k; }
-  if (AI.gk === "x" + k && AI.rk !== k){ AI.rk = k; setTimeout(() => { if (AI.gk === "x" + k) loadG3(); }, 2e4); }   // uma falha: tenta mais uma vez sozinho
+    const r = await omFetch(u, again ? { ...T_SLOW, ttl:1 } : T_SLOW), j = r.ok ? await r.json() : null; if (AI.gk !== k) return; if (r.status === 429) why = omSay(); else if (!r.ok) why = `A fonte respondeu com o erro ${r.status}.`; AI.g = j?.hourly?.temperature_2m?.some(v => v != null) ? j : null; if (!AI.g) AI.gk = "x" + k; } catch { if (AI.gk === k){ AI.gk = "x" + k; why = "O navegador não conseguiu falar com a fonte. Pode ser a internet ou um bloqueador de anúncios."; } }
+  AI.gw = why;
+  if (AI.gk === "x" + k && AI.rk !== k){ AI.rk = k; setTimeout(() => { if (AI.gk === "x" + k) loadG3(true); }, 2e4); }   // uma falha: tenta mais uma vez sozinho
   if (lastA) renderAI(lastA); }
 new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)){ o.disconnect(); AI.seen = true; if (lastA) loadG3(); } }, { rootMargin:"250px" }).observe($("#ia"));
 // série da IA, hora a hora, para as abas do dia. O AIGFS vem de 6 em 6 horas: temperatura e pressão são ligadas por uma
@@ -1706,7 +1707,7 @@ function renderAI(A){
   const lbl = d => d === today ? "hoje" : new Date(d + "T12:00Z").toLocaleDateString("pt-BR", { timeZone:"UTC", weekday:"short", day:"numeric" }).replace(".", "").replace(",", ""), nums = (x, f) => `<span class="ia-ns">${x.v.map((q, i) => `<span class="ia-n ${IA[i].c}">${q ? f(q) : "—"}</span>`).join("")}</span>`;
   const wait = !two && AI.seen && AI.gk === k0;
   box.innerHTML = `<p class="ia-head">${head}</p>${why ? `<p class="ia-why">${why}</p>` : ""}
-    <div class="ia-key"><span><i></i>5 modelos</span>${IA.map(q => `<span><i class="${q.c}"></i>${q.nm} <small>${q.who}</small></span>`).join("")}${two ? `<span><u></u>faixa provável do WeatherNext 3</span>` : wait ? `<span class="status">Buscando o WeatherNext 3, do Google…</span>` : AI.gk === "x" + k0 ? `<span class="status">O WeatherNext 3, do Google, não chegou agora. <button class="btn" type="button" id="g3-again">Tentar de novo</button></span>` : ""}</div>
+    <div class="ia-key"><span><i></i>5 modelos</span>${IA.map(q => `<span><i class="${q.c}"></i>${q.nm} <small>${q.who}</small></span>`).join("")}${two ? `<span><u></u>faixa provável do WeatherNext 3</span>` : wait ? `<span class="status">Buscando o WeatherNext 3, do Google…</span>` : AI.gk === "x" + k0 ? `<span class="status">O WeatherNext 3, do Google, não chegou agora. ${AI.gw || ""} <button class="btn" type="button" id="g3-again">Tentar de novo</button></span>` : ""}</div>
     <table class="ia-t"><thead><tr><th scope="col">dia</th><th scope="col">temperatura máxima</th><th scope="col">chuva no dia, em mm</th>${vento ? `<th scope="col">vento médio, em km/h</th>` : ""}</tr></thead><tbody>${days.map(x => { const P = [x.t5, ...x.v.filter(Boolean).map(q => q.t)], g = x.v.find(q => q?.lo != null); return `<tr${x.ok ? "" : ' class="dif"'}><th scope="row">${esc(lbl(x.d))}</th>
       <td><div class="ia-c"><span class="ia-n">${nf(x.t5)}°</span><span class="ia-l" aria-hidden="true">${g ? `<u style="left:${X(g.lo)}%;width:${X(g.hi) - X(g.lo)}%"></u>` : ""}<s style="left:${X(Math.min(...P))}%;width:${X(Math.max(...P)) - X(Math.min(...P))}%"></s><i style="left:${X(x.t5)}%"></i>${x.v.map((q, i) => q ? `<i class="${IA[i].c}" style="left:${X(q.t)}%"></i>` : "").join("")}</span>${nums(x, q => `${nf(q.t)}°`)}</div></td>
       <td><div class="ia-c"><span class="ia-n">${mm(x.r5)}</span><span class="ia-b" aria-hidden="true"><i style="width:${x.r5 / R * 100}%"></i>${x.v.map((q, i) => q ? `<i class="${IA[i].c}" style="width:${q.r / R * 100}%"></i>` : "").join("")}</span>${nums(x, q => mm(q.r))}</div></td>${vento ? (() => { const G = x.v.find(q => q?.wlo != null && q.whi != null), Q = [x.w5, ...x.v.map(q => q?.w)].filter(q => q != null), a = Math.min(...Q), b = Math.max(...Q); return `
@@ -5035,7 +5036,7 @@ async function verNova(){ if (document.hidden || Date.now() - VER.at < 5 * MIN |
     if (igual || !x.includes("</html>")) return; if (document.querySelector('[role="dialog"]:not([hidden])') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)){ VER.mod = 0; return; }
     sessionStorage.setItem("sentinela.versao", String(m)); location.reload(); } catch {} }
 document.addEventListener("visibilitychange", verNova); addEventListener("pageshow", e => { if (e.persisted) verNova(); });
-document.addEventListener("click", e => { if (e.target.id === "g3-again") loadG3(); });
+document.addEventListener("click", e => { if (e.target.id === "g3-again") loadG3(true); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("modo sem internet indisponível:", e));
 </script>
 </body>
