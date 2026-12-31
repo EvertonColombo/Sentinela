@@ -269,7 +269,7 @@ header{display:grid;gap:12px}
 section.today{--lab:190px;--gap:22px;background:var(--panel);border-radius:16px;padding:20px 22px 22px;display:grid;gap:0;min-width:0}
 .dh-t{margin:0 0 26px;font:600 1.35rem/1.2 var(--f-display);text-wrap:balance} .dh-t small{font:400 .95rem var(--f-body);color:var(--muted);margin-left:6px}
 
-.dh{position:relative;display:grid;cursor:crosshair;touch-action:pan-y;outline-offset:6px;border-radius:6px}
+.dh-t{position:relative} #dh-back{position:absolute;right:0;top:50%;translate:0 -50%;font:500 .86rem var(--f-body);min-height:36px;padding:0 12px} @media (hover:hover) and (pointer:fine){#dh-back{display:none}} @media (max-width:560px){.dh-t:has(#dh-back:not([hidden])) small{visibility:hidden}} .dh{position:relative;display:grid;cursor:crosshair;touch-action:pan-y;outline-offset:6px;border-radius:6px}
 .dh-row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);column-gap:var(--gap);align-items:center;padding:12px 0} .dh-row+.dh-row{border-top:1px solid color-mix(in oklab,var(--line) 65%,transparent)}
 .dh-l{min-width:0;line-height:1.3} .dh-l>span{display:block;font-size:.88rem;color:var(--muted)} .dh-l>p{margin:3px 0 0;min-height:1.3em;font-size:.86rem;color:var(--muted);text-wrap:pretty}
 .dh-l>b{display:block;font:600 2.1rem/1.05 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.01em} .dh-l>b small{font:500 .95rem var(--f-body);color:var(--muted);letter-spacing:0} .dh-l>b.w{font-size:1.35rem;line-height:1.2}
@@ -764,7 +764,7 @@ section.today{--lab:190px;--gap:22px;background:var(--panel);border-radius:16px;
 .mx-hov{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#e6eef4;border-radius:1px;pointer-events:none;z-index:4;box-shadow:0 0 8px rgb(230 238 244 / .6)}
 .mx-hov b{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-4px);white-space:nowrap;font:600 .7rem var(--f-mono);background:#e6eef4;color:#0b141c;padding:2px 7px;border-radius:99px}
 .mx-hov.r b{transform:translate(-100%,-4px)} .mx-hov.l b{transform:translate(0,-4px)}
-.mx-cells{touch-action:pan-y;cursor:crosshair}
+#ten{touch-action:pan-y pinch-zoom} .mx-cells{touch-action:pan-y;cursor:crosshair}
 .mx-cells .day.noon{background:rgb(160 190 210 / .08);top:0;bottom:0}
 .mx-axis span.h{font-size:.6rem !important;color:#6f8899 !important}
 /* título: céu de tempestade em 3D (sempre noturno, nos dois temas) */
@@ -1966,13 +1966,13 @@ function stage(host, o = {}){
   let down = null; const el = renderer.domElement;
   el.addEventListener("pointerdown", e => { down = { x:e.clientX, y:e.clientY, az:S.az, el:S.el, moved:false }; S.onDown?.(); el.setPointerCapture(e.pointerId); });
   el.addEventListener("pointermove", e => {
-    if (down){ const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx,dy) > 5) down.moved = true;
+    if (down){ const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!isMouse(e) && !down.moved && Math.abs(dx) <= Math.abs(dy)) return; if (Math.hypot(dx,dy) > 5) down.moved = true;
       if (down.moved){
         if (S.onPan) S.onPan(dx); else S.az = clamp(down.az - dx * 0.006, -S.azLim, S.azLim);
         S.el = clamp(down.el + dy * 0.004, S.elMin, S.elMax); S.userEl = true; S.onLeave?.(); return; } }
     S.onHover?.(e);
   });
-  el.addEventListener("pointerup", e => { if (down && !down.moved) S.onPick?.(e); down = null; });
+  el.addEventListener("pointerup", e => { if (down && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) S.onPick?.(e); down = null; }); el.addEventListener("pointercancel", () => { down = null; });
   el.addEventListener("pointerleave", () => { if (!down) S.onLeave?.(); });
   new ResizeObserver(() => resizeStage(S)).observe(host);
   new IntersectionObserver(es => { S.visible = es[0].isIntersecting; }).observe(host);
@@ -2264,26 +2264,35 @@ function renderToday(A){
     <p class="n">${W.best ? `${fmtDur(W.hours)} de sol seguidas${W.to >= W.P.set - 0.01 ? ", até o pôr do sol" : ""}` : W.sunH ? `${W.sunH} ${W.sunH === 1 ? "hora" : "horas"} de sol, sem sequência longa` : "nenhuma hora de sol com acordo entre modelos"}</p>
     <dl class="dh-facts">${W.wind != null ? `<div><dt>Vento</dt><dd>${windArrow(W.dir, 15)}${nf(W.wind)} km/h${W.gust != null && W.gust > W.wind + 5 ? `, rajadas de até ${nf(W.gust)}` : ""}</dd></div>` : ""}${uvC ? `<div><dt>UV ${termBtn("uv")}</dt><dd class="uvb" style="--c:${uvC[1]}">${nf(W.uv)}, ${uvC[0]}</dd></div>` : ""}${ev ? `<div><dt>Evaporação ${termBtn("evaporacao")}</dt><dd>${ev[0] === "alto" ? "alta" : ev[0] === "baixo" ? "baixa" : "moderada"}</dd></div>` : ""}${cf ? `<div><dt>Conforto ${termBtn("conforto")}</dt><dd>${cf}</dd></div>` : ""}</dl></div>`;
   const go = `<div class="dh-go"><button class="btn sky-open" type="button"><span>Sol e lua na sua casa<small>a que horas o sol entra pela janela</small></span></button>${c.dir != null ? `<button class="btn wind-open" type="button"><span>De onde vem o vento<small>no celular, com a bússola</small></span></button>` : ""}<p class="sky-tease" id="sky-tease"></p></div>`;
-  $("#today").innerHTML = `<h2 class="dh-t">Hoje <small>${tDate(today + "T12:00").toLocaleDateString("pt-BR", { timeZone:TZ, weekday:"long", day:"numeric", month:"long" })}</small></h2><div class="dh" id="dh" style="--nf:${X(nowF)}%" tabindex="0" role="slider" aria-label="Hora do dia" aria-valuemin="0" aria-valuemax="23">${rSky}${rTemp}${rRain}${rWind}</div>
+  $("#today").innerHTML = `<h2 class="dh-t">Hoje <small>${tDate(today + "T12:00").toLocaleDateString("pt-BR", { timeZone:TZ, weekday:"long", day:"numeric", month:"long" })}</small><button class="btn" type="button" id="dh-back" hidden>Voltar para agora</button></h2><div class="dh" id="dh" style="--nf:${X(nowF)}%" tabindex="0" role="slider" aria-label="Hora do dia" aria-valuemin="0" aria-valuemax="23">${rSky}${rTemp}${rRain}${rWind}</div>
     <div class="dh-ax"><span style="left:0">00:00</span><span style="left:25%">06:00</span><span style="left:50%">12:00</span><span style="left:75%">18:00</span><span style="left:100%">24:00</span></div><div class="dh-more">${mSun}${airCard(A)}${go}</div>`;
   DH = { nowF, T, ag, V, kH, L0, hhmm, h:null }; dhShow(null); idle(() => skTease());
 }
+// DEDO NOS GRÁFICOS: rolar a página não muda nada; um toque escolhe a hora; arrastar para o lado percorre as horas. O mouse segue as regras de cada gráfico
+function touchHour(el, fn, { sel = null, tap = true, end = null } = {}){ let g = null; const stop = () => { if (g?.on) end?.(); g = null; };
+  el.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; g = e.isPrimary && (!sel || e.target.closest(sel)) ? { x:e.clientX, y:e.clientY, on:false, far:false } : null; });
+  el.addEventListener("pointermove", e => { if (!g || e.pointerType === "mouse" || !e.isPrimary) return; const dx = Math.abs(e.clientX - g.x), dy = Math.abs(e.clientY - g.y);
+    if (!g.on){ if (dx > 9 || dy > 9){ if (g.far || dx <= dy * 1.3){ g.far = true; return; } g.on = true; try { el.setPointerCapture(e.pointerId); } catch {} } else return; } fn(e); });
+  el.addEventListener("pointerup", e => { if (!g || e.pointerType === "mouse") return; if (!g.on && !g.far && tap) fn(e, true); stop(); });
+  el.addEventListener("pointercancel", stop); }
+const isMouse = e => e.pointerType === "mouse";
 // h = coluna da hora (0 a 23) ou null para agora
-function dhShow(h){ const D = DH, el = $("#dh"); if (!D || !el) return; const j = h ?? Math.min(23, Math.floor(D.nowF)), r = D.ag[j], v = D.V[j] || {}, at = D.hhmm(j); D.h = h;
+function dhShow(h){ const D = DH, el = $("#dh"); if (!D || !el) return; const j = h ?? Math.min(23, Math.floor(D.nowF)), r = D.ag[j], v = D.V[j] || {}, at = D.hhmm(j); D.h = h; $("#dh-back").hidden = h == null;
   const x = (h == null ? D.nowF : h + .5) / 24 * 100, tag = $("#dh-tag"); el.style.setProperty("--x", x + "%"); tag.textContent = h == null ? "agora" : at; tag.className = `dh-tag ${x < 5 ? "a" : x > 95 ? "z" : ""}`;
   const big = (nm, b, sub) => `<span>${nm}</span>${b}<p>${sub}</p>`, lvG = lvOf(v.gust, CFG.thr.gust);
   const M = h == null ? D.L0 : { sky:`<span>Céu às ${at}</span><b class="w">${WXNAME[D.kH(j)]}</b>`, temp:big(`Temperatura às ${at}`, `<b>${nf(D.T[j])}°</b>`, ""),
     rain:big(`Chuva das ${at} às ${D.hhmm(j + 1)}`, `<b>${r.k >= 2 ? nf(r.mm, 1) : "0"} <small>mm</small></b>`, r.k >= 2 ? `${r.k} de ${r.n} modelos` : r.solo ? "só 1 modelo prevê" : ""), wind:big(`Rajada às ${at}`, `<b data-lv="${lvG}">${nf(v.gust)} <small>km/h</small></b>`, v.dir != null ? `vento do ${dirWord(v.dir)}` : "") };
   el.querySelectorAll(".dh-l").forEach(e => { if (e.dataset.k !== String(h)){ e.innerHTML = M[e.dataset.r]; e.dataset.k = h; } });
   el.setAttribute("aria-valuenow", j); el.setAttribute("aria-valuetext", (h == null ? "agora. " : "") + [...el.querySelectorAll(".dh-l")].map(e => e.innerText.replace(/\s+/g, " ").trim()).join(". ")); }
-{ const box = $("#today"), at = e => { const p = $("#dh .dh-p")?.getBoundingClientRect(); if (!p) return; const f = (e.clientX - p.left) / p.width; dhShow(f < 0 || f > 1 ? null : Math.min(23, Math.floor(f * 24))); };
-  box.addEventListener("pointermove", e => { if (e.target.closest("#dh")) at(e); }); box.addEventListener("pointerdown", e => { if (e.target.closest("#dh")) at(e); });
+{ const box = $("#today"), at = (e, tap) => { const p = $("#dh .dh-p")?.getBoundingClientRect(); if (!p) return; const f = (e.clientX - p.left) / p.width; const h = f < 0 || f > 1 ? null : Math.min(23, Math.floor(f * 24)); dhShow(tap && h === DH?.h ? null : h); };
+  box.addEventListener("pointermove", e => { if (isMouse(e) && e.target.closest("#dh")) at(e); }); touchHour(box, at, { sel:"#dh" });
+  box.addEventListener("click", e => { if (e.target.closest("#dh-back")) dhShow(null); });
   box.addEventListener("pointerout", e => { if (e.pointerType === "mouse" && !e.relatedTarget?.closest?.("#dh")) dhShow(null); });
   box.addEventListener("keydown", e => { if (e.target.id !== "dh" || !DH) return; const j = DH.h ?? Math.min(23, Math.floor(DH.nowF)), n = { ArrowLeft:j - 1, ArrowDown:j - 1, ArrowRight:j + 1, ArrowUp:j + 1, Home:0, End:23 }[e.key];
     if (e.key === "Escape") return dhShow(null); if (n == null) return; e.preventDefault(); dhShow(clamp(n, 0, 23)); }); }
 
 // PRÓXIMOS 10 DIAS: uma linha por dia; tocar abre o dia (hora a hora, riscos e modelos)
-const RKEYS = ["rain","gust","storm","thunder","cyclone","fog"];
+const TEN = {}, RKEYS = ["rain","gust","storm","thunder","cyclone","fog"];
 const RCOL = k => k === "thunder" ? "#b18cff" : k === "fog" ? "#a9c6d8" : null;
 const flagCol = (k, l) => RCOL(k) || `var(--lv${l})`;
 function renderTen(A){
@@ -2330,7 +2339,8 @@ function renderTen(A){
       curves.forEach(c => { const t = c.dataset.t.split(",")[h], k = c.querySelector(".tcur"); if (t === "" || t == null){ k.hidden = true; return; }
         k.hidden = false; k.style.left = x + "%"; k.querySelector("b").style.top = Yp(+t) + "%"; k.querySelector("b").style.background = tempCol(+t);
         const em = k.querySelector("em"); em.textContent = `${nf(+t)}°`; em.style.top = Yp(+t) + "%"; em.classList.toggle("l", h > 18); }); };
-    ten.onpointermove = move; ten.onpointerdown = move; ten.onpointerleave = hide; }
+    TEN.move = move; TEN.hide = hide; ten.onpointermove = e => { if (isMouse(e)) move(e); }; ten.onpointerleave = e => { if (isMouse(e)) hide(); };
+    if (!TEN.on){ TEN.on = true; touchHour(ten, e => TEN.move(e), { tap:false, end:() => TEN.hide() }); } }
   $("#ten").querySelectorAll(".rtag[data-k]").forEach(t => { const go = e => { e.stopPropagation(); openDay(t.closest(".trow").dataset.d, t.dataset.k, t.closest(".trow")); };
     t.onclick = go; t.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(e); } }; });
   $("#ten").querySelectorAll(".trow[data-d]").forEach(r => { const go = () => openDay(r.dataset.d === DAY.d ? null : r.dataset.d, null, r);
@@ -2774,7 +2784,7 @@ function renderDay(A){
     if (cells && hov){ const move = e => { const r = cells.getBoundingClientRect(), j = clamp(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1), h = tl[j];
         hov.hidden = false; hov.style.left = `${(j + 0.5) / n * 100}%`; hov.querySelector("b").textContent = `${cap1(rel(h.t) || weekday(h.t))} · ${hourOf(h.t)}`;
         hov.classList.toggle("r", j > n * 0.8); hov.classList.toggle("l", j < n * 0.12); };
-      cells.addEventListener("pointermove", move); cells.addEventListener("pointerdown", move); cells.addEventListener("pointerleave", () => hov.hidden = true);
+      cells.addEventListener("pointermove", e => { if (isMouse(e)) move(e); }); cells.addEventListener("pointerleave", () => hov.hidden = true); touchHour(cells, move, { tap:false, end:() => hov.hidden = true });
       cells.addEventListener("click", e => { const r = cells.getBoundingClientRect(); selectHour(clamp(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1)); }); } }
   box.dataset.k = key; box.dataset.lv = key === "temp" || key === "fog" ? 0 : key === "thunder" ? (DL.thunder ? 1 : 0) : DL[key];
   document.querySelectorAll("[data-jump='now']").forEach(b => b.hidden = !isToday);
@@ -2885,8 +2895,9 @@ function initHourly(){
   new ResizeObserver(() => drawHourly()).observe(box);
   const at = e => { const g = HC.geo; if (!g) return -1; const r = cv.getBoundingClientRect(); const x = e.clientX - r.left; const j = Math.floor((x - g.x0) / g.bw); return j >= 0 && j < g.N ? j : -1; };
   let drag = false;
-  box.addEventListener("pointerdown", e => { const j = at(e); if (j >= 0){ drag = true; box.setPointerCapture(e.pointerId); selectHour(j); } });
-  box.addEventListener("pointermove", e => { const j = at(e); if (drag && j >= 0 && j !== V.sel) selectHour(j); if (HC.hover !== j){ HC.hover = j; drawHourly(); } showHourTip(e, j); });
+  touchHour(box, e => { const j = at(e); if (j >= 0 && j !== V.sel) selectHour(j); });
+  box.addEventListener("pointerdown", e => { if (!isMouse(e)) return; const j = at(e); if (j >= 0){ drag = true; box.setPointerCapture(e.pointerId); selectHour(j); } });
+  box.addEventListener("pointermove", e => { if (!isMouse(e)) return; const j = at(e); if (drag && j >= 0 && j !== V.sel) selectHour(j); if (HC.hover !== j){ HC.hover = j; drawHourly(); } showHourTip(e, j); });
   box.addEventListener("pointerup", () => drag = false);
   box.addEventListener("pointerleave", () => { HC.hover = -1; $("#htip").hidden = true; drawHourly(); });
   box.addEventListener("keydown", e => { if (e.key === "ArrowRight"){ e.preventDefault(); selectHour(V.sel + 1); } if (e.key === "ArrowLeft"){ e.preventDefault(); selectHour(V.sel - 1); } });
@@ -3170,7 +3181,7 @@ function cdBuild(){ const S = DS, g = resetStage(S), k = D.v, u = CD_P.find(p =>
 document.querySelectorAll("#cd-v button").forEach(b => b.onclick = () => { D.v = b.dataset.v; document.querySelectorAll("#cd-v button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (lastA) renderDays(); });
 $("#cd-h").oninput = e => { D.h = +e.target.value; cdDraw(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (lastA) renderDays(); });
 { const box = $("#cd"), at = e => { const q = box.querySelector("canvas")?.getBoundingClientRect(); if (!q || e.clientX < q.left - 8) return; const h = clamp(Math.floor((e.clientX - q.left) / q.width * 24), 0, 23); if (h !== D.h){ D.h = h; cdDraw(); } };
-  box.addEventListener("pointerdown", at); box.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) at(e); }); box.addEventListener("keydown", e => { const s = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (s){ e.preventDefault(); D.h = clamp(D.h + s, 0, 23); cdDraw(); } }); new ResizeObserver(() => cdDraw()).observe(box); document.fonts?.ready.then(() => cdDraw()); }
+  box.addEventListener("pointermove", e => { if (isMouse(e)) at(e); }); box.addEventListener("pointerdown", e => { if (isMouse(e)) at(e); }); touchHour(box, at); box.addEventListener("keydown", e => { const s = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (s){ e.preventDefault(); D.h = clamp(D.h + s, 0, 23); cdDraw(); } }); new ResizeObserver(() => cdDraw()).observe(box); document.fonts?.ready.then(() => cdDraw()); }
 
 /* ====================== modelos ====================== */
 // O que cada modelo prevê: uma régua por grandeza, um ponto por modelo, e o valor que pelo menos 2 modelos atingem
@@ -4860,7 +4871,8 @@ function renderStormIng(A, tl){ const box = $("#ing"); if (!box) return; igStop(
     + `<b></b><span class="ig-x">${tl.map((h, i) => i % 6 ? "" : `<small style="left:${i / tl.length * 100}%">${hourOf(h.t)}</small>`).join("")}</span><div class="ig-cur"><i></i></div>`;
   const cur = box.querySelector(".ig-cur"); cur.setAttribute("aria-valuemax", tl.length - 1); Object.entries({ role:"slider", tabindex:"0", "aria-label":"Hora do dia", "aria-valuemin":"0" }).forEach(([k, v]) => cur.setAttribute(k, v));
   const at = e => { const r = cur.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left) / r.width * tl.length), 0, tl.length - 1); };
-  cur.onpointerdown = e => { igStop(); cur.setPointerCapture(e.pointerId); IG.drag = true; igHour(tl, at(e)); }; cur.onpointermove = e => { if (IG.drag) igHour(tl, at(e)); }; cur.onpointerup = () => { if (IG.drag){ IG.drag = false; selectHour(IG.j); } }; cur.onpointercancel = () => { IG.drag = false; };
+  touchHour(cur, (e, tap) => { igStop(); igHour(tl, at(e)); if (tap) selectHour(IG.j); }, { end:() => selectHour(IG.j) });
+  cur.onpointerdown = e => { if (!isMouse(e)) return; igStop(); cur.setPointerCapture(e.pointerId); IG.drag = true; igHour(tl, at(e)); }; cur.onpointermove = e => { if (isMouse(e) && IG.drag) igHour(tl, at(e)); }; cur.onpointerup = () => { if (IG.drag){ IG.drag = false; selectHour(IG.j); } }; cur.onpointercancel = () => { IG.drag = false; };
   cur.onkeydown = e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (d){ e.preventDefault(); igStop(); selectHour(IG.j + d); } };
   $("#ing-p").onclick = () => { if (IG.play) return igStop(true); let j = IG.j >= tl.length - 1 ? 0 : IG.j; $("#ing-p").textContent = "Parar"; igHour(tl, j); IG.play = setInterval(() => { if (++j >= tl.length) return igStop(true); igHour(tl, j); }, 1100); };
   $("#ing-src").innerHTML = srcLine(A, "o que pelo menos 2 modelos preveem na mesma hora; a tampa só vem do GFS e do UKMO");
