@@ -2,7 +2,7 @@ name: Queimadas
 # De hora em hora, soma os focos de fogo das últimas 24 horas (INPE) e guarda o resumo num ramo separado ("queimadas").
 on:
   schedule:
-    - cron: "25 * * * *"
+    - cron: "28 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

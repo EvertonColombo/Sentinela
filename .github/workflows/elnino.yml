@@ -2,7 +2,7 @@ name: El Niño e La Niña
 # Uma vez por dia, lê os números da NOAA e guarda o resumo num ramo separado ("elnino"). A NOAA muda o índice e o boletim uma vez por mês.
 on:
   schedule:
-    - cron: "40 14 * * *"
+    - cron: "50 17 * * *"
   workflow_dispatch:
 permissions:
   contents: write

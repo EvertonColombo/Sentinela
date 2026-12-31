@@ -3,7 +3,7 @@ name: Alertas da Defesa Civil
 # O GitHub pode atrasar tarefas agendadas; por isso a página sempre mostra a hora da última consulta.
 on:
   schedule:
-    - cron: "3-59/10 * * * *"
+    - cron: "2,12,22,32,42,52 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
